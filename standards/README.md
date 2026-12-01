@@ -1,2 +1,34 @@
 # Graphics standards
+
 VG-01 through VG-03 are condensed repository transcriptions of agreed discussion drafts; the full conversation drafts remain the source for detailed clauses until reconciled. VG-08, VG-09 and VG-11 are initial implementation drafts, not separately approved standards. Missing detailed specifications, performance thresholds, GPU support matrix and deployment policies are deferred, not implicitly approved.
+
+## Register
+
+| ID | Responsibility | Status |
+| --- | --- | --- |
+| [VG-01](VG-01.md) | Product Vision, Scope & Architecture | Approved direction; condensed |
+| [VG-02](VG-02.md) | Engine Architecture & Responsibility Boundaries | Approved direction; condensed |
+| [VG-03](VG-03.md) | Package Architecture & Dependency Graph | Approved direction; condensed |
+| VG-04 | Rendering Architecture | Not drafted |
+| VG-05 | Public API & Framework Integration | Not drafted |
+| VG-06 | Lifecycle & Resource Management | Not drafted |
+| VG-07 | Performance & Scalability | Not drafted |
+| [VG-08](VG-08.md) | Testing & Conformance | Initial draft |
+| [VG-09](VG-09.md) | Repository, Development & CI/CD Architecture | Initial draft |
+| VG-10 | Documentation & Examples | Not drafted |
+| [VG-11](VG-11.md) | Release, Versioning & Compatibility | Initial draft |
+
+See the [M2 gap register](M2-reconciliation.md) and [tracking issue #3](https://github.com/vyrnforge/vyrnforge-graphics/issues/3).
+
+## Standards authoring and evidence convention
+
+This convention governs M2 engineering work; it does not grant approval to existing or future draft technical clauses.
+
+- Each standard identifies scope, status, revision/date, applicable surfaces, dependencies, responsible role, requirements, verification and exception policy.
+- Use stable IDs such as VG-03-R01 for individual requirements. Preserve IDs across revisions; record supersession rather than reusing an ID for unrelated requirements.
+- MUST/MUST NOT express obligations, SHOULD expresses a default with documented justification for deviation, MAY expresses permitted choices. Distinguish normative clauses from rationale, examples and future proposals. Draft clauses are proposed obligations, not retroactive approval.
+- For each requirement identify observable acceptance criteria, verification owner and method (automated test, inspection, benchmark or human acceptance), current evidence or gap, and tracking reference where incomplete.
+- Evidence identifies exact source revision, applicable package/artifact identity, test command or procedure, configuration/environment, result and limitations. A green CI run proves only its executed scope. Record not implemented, not tested, failed, and not applicable separately; justify non-applicability. A proposal, implementation, verified behavior and production qualification are distinct.
+- Exceptions identify requirement ID, affected scope, rationale/risk, compensating controls, accountable role, expiration/review trigger and follow-up. Exceptions cannot waive branch protection, required CI, license, publication authorization or approved strategic boundaries. Strategic changes and unresolved conflicts require owner decision; routine elaboration stays within authorized direction.
+- Keep a decision record for significant architectural choices: context, alternatives, rationale, compatibility implications, consequences, evidence, status and follow-up. No decision record is needed for trivial implementation choices.
+- A standard's status changes only with recorded authority and evidence of reconciliation. Merging a draft is not approval. Repository code is implementation evidence, not automatic normative authority.
