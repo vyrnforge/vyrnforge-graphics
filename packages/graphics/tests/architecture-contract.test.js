@@ -69,12 +69,12 @@ function sourceFiles(directory = '') {
         return /\.(?:js|ts)$/.test(file) ? [file] : [];
     });
 }
-function resolve(from, specifier, files) {
+function resolve(from, specifier, files, runtime = false) {
     const target = path.posix.normalize(path.posix.join(path.posix.dirname(from), specifier));
     const alternatives = target.endsWith('.js')
         ? [target, target.slice(0,-3) + '.ts', target.slice(0,-3) + '.d.ts']
         : [target];
-    const found = alternatives.find(file => files.has(file));
+    const found = alternatives.find(file => files.has(file) && (!runtime || !file.endsWith('.d.ts')));
     assert(found, from + ': unresolved source import ' + specifier);
     return found;
 }
@@ -113,9 +113,10 @@ test('native, shared, adapter and compatibility source/declaration boundaries', 
                 assert(permitsExternal(from, specifier), file + ': forbidden external import ' + specifier);
                 continue;
             }
-            const target = resolve(file, specifier, files);
+            const runtimeEdge = runtime && !file.endsWith('.d.ts');
+            const target = resolve(file, specifier, files, runtimeEdge);
             assert(permits(from, owner(target)), file + ': forbidden dependency on ' + target);
-            if (runtime && !file.endsWith('.d.ts') && !target.endsWith('.d.ts')) targets.push(target);
+            if (runtimeEdge) targets.push(target);
         }
         if (!file.endsWith('.d.ts')) graph.set(file, targets);
     }
@@ -138,5 +139,10 @@ test('source policy detects representative forbidden edges and module references
         {specifier:'./c.js',runtime:false}, {specifier:'./d.js',runtime:false}, {specifier:'./e.js',runtime:true},
     ]);
     assert.throws(() => imports('fixture.ts', 'import(variable)'), /string literal/);
+    const files = new Set(['2d/types.d.ts', '2d/scene.js', 'react/view.ts']);
+    assert.equal(resolve('2d/index.js', './types.js', files), '2d/types.d.ts');
+    assert.equal(resolve('react/2d.ts', './view.js', files, true), 'react/view.ts');
+    assert.throws(() => resolve('2d/index.js', './types.js', files, true), /unresolved source import/);
+    assert.throws(() => resolve('2d/index.js', './missing.js', files), /unresolved source import/);
     assert.throws(() => assertAcyclic(new Map([['a',['b']],['b',['a']]])), /cycle/);
 });
