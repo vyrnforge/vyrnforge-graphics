@@ -6,11 +6,11 @@ VG-01 through VG-03 are condensed repository transcriptions of agreed discussion
 
 | ID | Responsibility | Status |
 | --- | --- | --- |
-| [VG-01](VG-01.md) | Product Vision, Scope & Architecture | Approved direction; condensed |
-| [VG-02](VG-02.md) | Engine Architecture & Responsibility Boundaries | Approved direction; condensed |
-| [VG-03](VG-03.md) | Package Architecture & Dependency Graph | Approved direction; condensed |
+| [VG-01](VG-01.md) | Product Vision, Scope & Architecture | Approved direction; engineering elaboration (historical detail unresolved) |
+| [VG-02](VG-02.md) | Engine Architecture & Responsibility Boundaries | Approved direction; engineering elaboration (historical detail unresolved) |
+| [VG-03](VG-03.md) | Package Architecture & Dependency Graph | Approved direction; engineering elaboration (historical detail unresolved) |
 | VG-04 | Rendering Architecture | Not drafted |
-| VG-05 | Public API & Framework Integration | Not drafted |
+| [VG-05](VG-05.md) | Public API & Framework Integration | Initial engineering draft |
 | VG-06 | Lifecycle & Resource Management | Not drafted |
 | VG-07 | Performance & Scalability | Not drafted |
 | [VG-08](VG-08.md) | Testing & Conformance | Initial draft |
