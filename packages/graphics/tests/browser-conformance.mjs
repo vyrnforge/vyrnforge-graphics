@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {build} from 'esbuild';
+import {chromium,firefox,webkit} from '@playwright/test';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const temp=await mkdtemp(path.join(tmpdir(),'vf-graphics-'));
+const bundle=path.join(temp,'client.js');
+await build({entryPoints:[path.join(root,'tests/browser-client.tsx')],outfile:bundle,bundle:true,format:'esm',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"'}});
+const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Graphics conformance</title><div id="root"></div><script type="module" src="/client.js"></script></html>';
+const server=createServer(async(req,res)=>{
+    try{
+        const url=new URL(req.url,'http://localhost');
+        if(url.pathname==='/'){res.setHeader('Content-Type','text/html');res.end(html);}
+        else if(url.pathname==='/client.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(bundle));}
+        else if(/^\/dist\/[\w./-]+\.js$/.test(url.pathname)){
+            const file=path.resolve(root,'.'+url.pathname);
+            if(!file.startsWith(path.join(root,'dist')+path.sep))throw Error('Invalid path');
+            res.setHeader('Content-Type','text/javascript');res.end(await readFile(file));
+        }else{res.statusCode=404;res.end();}
+    }catch{res.statusCode=404;res.end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const engine=process.env.VF_BROWSER??'chromium';
+const type={chromium,firefox,webkit}[engine];
+let browser;
+try{
+    browser=await type.launch(engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+    const page=await browser.newPage({viewport:{width:800,height:800}});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.waitForFunction(()=>window.graphicsTest?.view2?.stats?.shapes===1&&window.graphicsTest?.view3?.stats?.triangles>0);
+    assert.equal(await page.locator('#root canvas').count(),2);
+    assert.equal(await page.getByRole('img',{name:'2D graphic'}).count(),1);
+    const canvas=page.getByRole('img',{name:'2D graphic'});
+    await canvas.click({position:{x:160,y:120}});
+    await page.waitForFunction(()=>window.graphicsTest.picks===1);
+    await page.evaluate(()=>window.renderGraphics('svg'));
+    await page.waitForFunction(()=>window.graphicsTest.view2.backend==='svg'&&window.graphicsTest.view2.stats?.shapes===1);
+    assert.equal(await page.locator('#root svg circle').count(),2); // shape + selection outline
+    assert.equal(await page.locator('#root canvas').count(),1);
+    const stable=await page.evaluate(async()=>{
+        const v=window.graphicsTest.view2,first=v.surface.querySelector('circle');
+        v.invalidate();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        return first===v.surface.querySelector('circle')&&v.stats.svgCreated===0;
+    });
+    assert(stable);
+    await page.evaluate(()=>window.disposeGraphics());
+    await page.waitForFunction(()=>document.getElementById('root').children.length===0);
+    assert(await page.evaluate(()=>window.graphicsTest.instances.length>=4&&window.graphicsTest.instances.every(v=>v.disposed)));
+    if(engine==='chromium'){
+        const result=await page.evaluate(async()=>{
+            const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture,GeometryLOD}=await import('/dist/3d/index.js');
+            const canvas=document.createElement('canvas');document.body.append(canvas);
+            const r=new AdvancedRenderer(canvas);
+            try{
+                r.resize(320,240);
+                const scene=new Scene3D('root'),camera=new Camera3D({eye:[0,0,8]});
+                const hi=Geometry.sphere(24,32),lo=Geometry.sphere(8,12);
+                const mesh=scene.add(new Mesh('sphere',hi,new PBRMaterial({texture:SurfaceTexture.procedural(16)})));
+                mesh.lod=new GeometryLOD([{minPixels:10000,geometry:hi},{minPixels:0,geometry:lo}]);
+                r.options.shadowSize=256;
+                const first=r.render(scene,camera);
+                r.options.shadows=false;r.options.bloom=0;
+                const next=r.render(scene,camera);
+                const pixel=new Uint8Array(4);r.gl.readPixels(160,120,1,1,r.gl.RGBA,r.gl.UNSIGNED_BYTE,pixel);
+                return {first,next,error:r.gl.getError(),pixel:[...pixel]};
+            }finally{r.dispose();canvas.remove();}
+        });
+        assert.equal(result.error,0);
+        assert.equal(result.first.lodMeshes,1);
+        assert.equal(result.first.triangles,192);
+        assert(result.first.shadowCalls>0);
+        assert.equal(result.next.shadowCalls,0);assert.equal(result.next.postCalls,1);
+        assert(result.pixel.slice(0,3).some(v=>v>30));
+        console.log('Software WebGL 2 rendering:',JSON.stringify(result));
+    }
+    assert.deepEqual(errors,[]);
+    console.log(engine+': native 2D, React StrictMode, 3D Canvas, SVG retention and cleanup passed');
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true});}

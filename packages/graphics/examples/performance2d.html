@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyrnforge — Performance Lab</title>
+<style>
+:root{font:15px system-ui;color-scheme:dark;color:#dfeaf3;background:#101923}body{margin:0}header,aside{padding:18px 24px}h1{font-size:22px;margin:0}p{color:#afc4d5}#stage{height:60vh;min-height:300px;border-block:1px solid #45586b}button,select{font:inherit;margin:4px;padding:8px 14px;color:white;background:#23394d;border:1px solid #58768e;border-radius:6px}button:focus-visible{outline:3px solid #75d4bb}label{display:inline-flex;gap:8px;align-items:center;margin:8px}output{display:block;line-height:1.8;font-variant-numeric:tabular-nums;white-space:pre-line}
+</style></head><body>
+<header><h1>Vyrnforge Graphics — Performance Lab</h1><p>65,536 cells · 4,096 markers · pan, zoom and compare renderers.</p></header>
+<div id="stage"></div><aside>
+<label>Backend <select id="backend"><option value="canvas">Canvas</option><option value="svg">SVG</option></select></label>
+<label>Zoom <input id="zoom" type="range" min="25" max="400" value="180"></label>
+<button id="left">Left</button><button id="right">Right</button><button id="up">Up</button><button id="down">Down</button><button id="reset">Reset camera</button>
+<output id="stats"></output><p id="selection" role="status">No selection</p>
+</aside><script type="module" src="./performance2d.js"></script></body></html>
