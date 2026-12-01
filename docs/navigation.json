@@ -1,0 +1,40 @@
+{
+  "schema": "graphics-docs-navigation-v1",
+  "pages": [
+    {
+      "id": "start",
+      "path": "README.md",
+      "title": "Start here"
+    },
+    {
+      "id": "native-2d",
+      "path": "native-2d.md",
+      "title": "Native 2D"
+    },
+    {
+      "id": "native-3d",
+      "path": "native-3d.md",
+      "title": "Native 3D"
+    },
+    {
+      "id": "react",
+      "path": "react.md",
+      "title": "Optional React"
+    },
+    {
+      "id": "api",
+      "path": "api/README.md",
+      "title": "API inventory"
+    },
+    {
+      "id": "compatibility",
+      "path": "compatibility.md",
+      "title": "Compatibility and evidence"
+    },
+    {
+      "id": "playground",
+      "path": "playground.md",
+      "title": "Playground architecture"
+    }
+  ]
+}
