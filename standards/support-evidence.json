@@ -1,0 +1,205 @@
+{
+  "schema": "graphics-support-evidence-v1",
+  "asOf": "2026-12-02",
+  "productionApproved": false,
+  "distributionApproved": false,
+  "declared": {
+    "node": ">=20",
+    "react": ">=18 <20",
+    "reactOptional": true
+  },
+  "baseline": {
+    "checkoutSha": "43059712873ad974a7631aad46a3e037adbbee17",
+    "archiveSha256": "4170cd9562f7a048d747a3199eb06f362c944217f5c2716d5780478b8900d76f",
+    "packageTreeSha256": "a79244ac19f85e9e7ab3511c230e4ae9ff69065dd3ba4148a44edee3d6ac422d",
+    "distSha256": "2654fc5cc063c7a46a3d4f5b19d2259fa74c393e57de0e8e2d42ccbdefdcc9f7",
+    "runId": "46757605846",
+    "runAttempt": 1,
+    "event": "push",
+    "packageVersion": "0.10.0-rc.2",
+    "node": "24.18.0",
+    "pnpm": "12.16.1",
+    "playwright": "1.65.1",
+    "react": "19.3.1",
+    "reactDom": "19.3.1",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2",
+    "lockSha256": "880d9a117773572ae2e3f80f2c835f13259b8f202e234b1bc4bf5ae3d4303075"
+  },
+  "observations": [
+    {
+      "id": "node-linux",
+      "status": "observed",
+      "scope": "Packed native import without React, React runtime/SSR and strict types; 12 exports",
+      "environment": {
+        "platform": "Linux x64",
+        "node": "24.18.0",
+        "react": "19.3.1",
+        "typescript": "5.9.3"
+      },
+      "jobId": "143037343706",
+      "limitations": "Not all API symbols, Node versions or frameworks"
+    },
+    {
+      "id": "node-windows",
+      "status": "observed",
+      "scope": "Packed native import without React, React runtime/SSR and strict types; 12 exports",
+      "environment": {
+        "platform": "Windows x64",
+        "node": "24.18.0",
+        "react": "19.3.1",
+        "typescript": "5.9.3"
+      },
+      "jobId": "143037342767",
+      "limitations": "Windows browser not executed"
+    },
+    {
+      "id": "browser-chromium",
+      "status": "observed",
+      "scope": "Selected native 2D Canvas/SVG, React StrictMode, 3D Canvas, switching/picking/cleanup and benchmarks",
+      "environment": {
+        "platform": "Linux x64",
+        "browser": "chromium",
+        "browserVersion": "159.0.8154.6",
+        "react": "19.3.1",
+        "acceleration": "unknown raster acceleration"
+      },
+      "jobId": "143037343706",
+      "limitations": "Playwright engine build only; no full feature, browser range, branded browser or physical GPU claim"
+    },
+    {
+      "id": "browser-firefox",
+      "status": "observed",
+      "scope": "Selected native 2D Canvas/SVG, React StrictMode, 3D Canvas, switching/picking/cleanup and benchmarks",
+      "environment": {
+        "platform": "Linux x64",
+        "browser": "firefox",
+        "browserVersion": "159.0",
+        "react": "19.3.1",
+        "acceleration": "unknown raster acceleration"
+      },
+      "jobId": "143039195030",
+      "limitations": "Playwright engine build only; no full feature, browser range, branded browser or physical GPU claim"
+    },
+    {
+      "id": "browser-webkit",
+      "status": "observed",
+      "scope": "Selected native 2D Canvas/SVG, React StrictMode, 3D Canvas, switching/picking/cleanup and benchmarks",
+      "environment": {
+        "platform": "Linux x64",
+        "browser": "webkit",
+        "browserVersion": "27.2",
+        "react": "19.3.1",
+        "acceleration": "unknown raster acceleration"
+      },
+      "jobId": "143039194900",
+      "limitations": "Playwright engine build only; no full feature, browser range, branded browser or physical GPU claim"
+    },
+    {
+      "id": "webgl-software",
+      "status": "observed",
+      "scope": "Selected AdvancedRenderer WebGL2 rendering, LOD/shadows/post, pixel smoke, geometry/texture churn",
+      "environment": {
+        "platform": "Linux x64",
+        "browser": "chromium",
+        "browserVersion": "159.0.8154.6",
+        "acceleration": "software SwiftShader requested"
+      },
+      "jobId": "143037343706",
+      "limitations": "Not physical GPU; not full WebGL2 feature or visual qualification"
+    },
+    {
+      "id": "bundler-esbuild",
+      "status": "observed",
+      "scope": "Dimensional consumer bundle boundary and actual packed React bundle inputs",
+      "environment": {
+        "platform": "Linux x64",
+        "esbuild": "0.28.2"
+      },
+      "jobId": "143037343706",
+      "limitations": "Not other bundlers, minification or all app configurations"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "node-range",
+      "status": "unverified",
+      "scope": "Node 20/22 and remaining declared versions",
+      "environment": {
+        "runtime": "Node >=20"
+      },
+      "limitations": "Manifest range not verified across versions",
+      "followUp": "#12"
+    },
+    {
+      "id": "react-range",
+      "status": "unverified",
+      "scope": "React 18 and other React 19 versions",
+      "environment": {
+        "framework": "React >=18 <20"
+      },
+      "limitations": "Only locked React/DOM 19.3.1 observed",
+      "followUp": "#12"
+    },
+    {
+      "id": "browser-platforms",
+      "status": "unverified",
+      "scope": "Windows/macOS/mobile browser environments",
+      "environment": {
+        "platform": "Windows, macOS, iOS, Android"
+      },
+      "limitations": "Hosted Windows is Node-only; Linux WebKit is not Safari on Apple devices",
+      "followUp": "#12"
+    },
+    {
+      "id": "physical-webgl",
+      "status": "unverified",
+      "scope": "Reviewed physical WebGL2 device/driver/backend matrix",
+      "environment": {
+        "acceleration": "physical GPU"
+      },
+      "limitations": "No approved device, driver, runner or physical receipt",
+      "followUp": "#12"
+    },
+    {
+      "id": "visual-full",
+      "status": "unverified",
+      "scope": "Full backend-specific reference scenes and tolerance studies",
+      "environment": {
+        "backend": "Canvas2D, SVG, Canvas3D, WebGL2"
+      },
+      "limitations": "Existing pixel/DOM smoke only at baseline; no approved golden references/tolerances",
+      "followUp": "#12"
+    },
+    {
+      "id": "bundler-range",
+      "status": "unverified",
+      "scope": "Other bundlers and SSR frameworks",
+      "environment": {
+        "toolchain": "unverified"
+      },
+      "limitations": "No compatibility evidence for other tooling",
+      "followUp": "#12"
+    },
+    {
+      "id": "accessibility-human",
+      "status": "unverified",
+      "scope": "Keyboard/focus, nonvisual alternatives and assistive technology",
+      "environment": {
+        "scope": "human review"
+      },
+      "limitations": "Role/label smoke is partial",
+      "followUp": "#12"
+    },
+    {
+      "id": "future-backends",
+      "status": "unverified",
+      "scope": "WebGPU and GPU 2D",
+      "environment": {
+        "backend": "not established"
+      },
+      "limitations": "Not implemented or supported; separate architecture review required",
+      "followUp": "#11"
+    }
+  ]
+}

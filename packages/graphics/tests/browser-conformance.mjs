@@ -6,6 +6,7 @@ import {build} from 'esbuild';
 import {chromium,firefox,webkit} from '@playwright/test';
 import {runBenchmarkSmoke} from './browser-benchmark.mjs';
 import {runExtendedBenchmarks} from './browser-extended-benchmark.mjs';
+import {runVisualSmoke} from './browser-visual-smoke.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
 
 export async function runBrowserConformance({root,consumer,installed,artifact,engine}){
@@ -101,6 +102,7 @@ const type={chromium,firefox,webkit}[engine];
         assert(result.pixel.slice(0,3).some(v=>v>30));
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
     }
+    await runVisualSmoke({page,browser,engine,artifact,launchOptions});
     await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});
     await runExtendedBenchmarks({browser,engine,baseUrl:'http://127.0.0.1:'+server.address().port,artifact,launchOptions});
     assert.deepEqual(errors,[]);
