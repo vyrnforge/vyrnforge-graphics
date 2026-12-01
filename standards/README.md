@@ -1,6 +1,6 @@
 # Graphics standards
 
-VG-01 through VG-03 are condensed repository transcriptions of agreed discussion drafts; the full conversation drafts remain the source for detailed clauses until reconciled. VG-04 through VG-11 are engineering drafts, not separately approved standards. Missing detailed specifications, performance thresholds, GPU support matrix and deployment policies are deferred, not implicitly approved.
+VG-01 through VG-03 retain the approved direction and engineering elaborations. The original detailed conversation drafts remain unrecovered; no reconstructed clause is represented as verbatim or previously approved. VG-04 through VG-11 are engineering drafts, not separately approved standards. All eleven specifications have identifiable requirements. Representative performance thresholds, complete GPU/support matrices and deployment authorization remain deferred, not implicitly approved.
 
 ## Register
 
@@ -18,7 +18,7 @@ VG-01 through VG-03 are condensed repository transcriptions of agreed discussion
 | [VG-10](VG-10.md) | Documentation & Examples | Initial engineering draft |
 | [VG-11](VG-11.md) | Release, Versioning & Compatibility | Elaborated engineering draft |
 
-See the [M2 gap register](M2-reconciliation.md) and [tracking issue #3](https://github.com/vyrnforge/vyrnforge-graphics/issues/3).
+See the [M2 reconciliation and historical gap register](M2-reconciliation.md), [requirement-to-evidence matrix](M2-traceability.md) and [tracking issue #3](https://github.com/vyrnforge/vyrnforge-graphics/issues/3).
 
 ## Standards authoring and evidence convention
 
