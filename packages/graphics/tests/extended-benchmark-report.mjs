@@ -34,10 +34,16 @@ export function makeExtendedReport(meta,spec,sessions){
     assert(Number.isSafeInteger(meta.sessions)&&meta.sessions>=3,'At least three separate sessions required');
     assert(Number.isSafeInteger(meta.samples)&&meta.samples>0&&Number.isSafeInteger(meta.warmup)&&meta.warmup>=0);
     assert.equal(sessions.length,meta.sessions,'Session count mismatch');
+    assert(Array.isArray(sessions)&&Array.from(sessions).every(Boolean),'Missing session observation');
     const records=sessions.map((s,i)=>{
         assert.equal(s.session,i+1,'Session order mismatch');
         assert(typeof s.userAgent==='string'&&s.userAgent.length>0);
         assert(Number.isFinite(s.devicePixelRatio)&&s.devicePixelRatio>0);
+        const virtual=spec.backend==='scene-index-2d',svg=spec.backend==='svg';
+        const extent=virtual?spec.side*24+48:320;
+        assert.deepEqual(s.surface,{kind:virtual?'virtual-picking-viewport':svg?'svg':'canvas',
+            logicalWidth:extent,logicalHeight:virtual?extent:240,
+            backingWidth:virtual||svg?null:320,backingHeight:virtual||svg?null:240,requestedDpr:virtual||svg?null:1},'Unexpected workload surface');
         assert.deepEqual(s.surface,sessions[0].surface,'Surface configuration changed across sessions');
         assert.equal(s.userAgent,sessions[0].userAgent,'User agent changed across sessions');
         assert.equal(s.devicePixelRatio,sessions[0].devicePixelRatio,'Device pixel ratio changed across sessions');
@@ -47,7 +53,23 @@ export function makeExtendedReport(meta,spec,sessions){
             return [k,distribution(s.samplesMs[k])];
         }));
         assert.equal(s.counters.length,meta.samples,'Counter count mismatch');
-        for(const row of s.counters)checkCounts(row,spec.counters,'Counters');
+        for(const row of s.counters){
+            checkCounts(row,spec.counters,'Counters');
+            if(virtual){
+                assert.equal(row.objects,spec.objects);assert.equal(row.queries,spec.queries);
+                assert.equal(row.hits,4);assert.equal(row.refreshedHits,4);assert.equal(row.mutatedNodes,spec.mutatedNodes);
+                assert.equal(row.bruteCandidateUpperBound,spec.objects*spec.queries);
+            }else if(spec.backend==='webgl2'){
+                assert.equal(row.geometryResources,spec.activeMeshes);assert.equal(row.triangles,24);
+                assert(row.textureResources>=2&&row.textureResources<=spec.budgetTextures);
+                const mipBytes=4*(256+64+16+4+1);
+                assert.equal(row.estimatedTextureBytes,row.textureResources*mipBytes);
+            }else{
+                assert.equal(row.shapes,spec.stable+spec.replaced);assert(row.drawCalls>0);assert.equal(row.resources,0);
+                assert.equal(row.created,svg?spec.replaced:0);assert.equal(row.removed,svg?spec.replaced:0);
+                assert.equal(row.retainedRecords,svg?row.shapes:0);
+            }
+        }
         checkCounts(s.terminal,spec.terminal,'Terminal counters');
         for(const k of spec.terminal)assert.equal(s.terminal[k],k==='disposed'?1:0,'Cleanup mismatch: '+k);
         const counterSummary=Object.fromEntries(spec.counters.map(k=>{

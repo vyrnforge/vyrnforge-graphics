@@ -8,7 +8,7 @@ Retain the two existing render-call smoke fixtures and their 10 GRAPHICS_BENCHMA
 
 | Workload | Scale and semantics | Measured CPU wall-clock scope |
 | --- | --- | --- |
-| grid-pick-refresh-2d-v1 | 8×8, 16×16, 32×32 circles (64, 256, 1024 objects), pitch 24, radius 5. Four center hits and four offset misses per batch, four first-row nodes shift 8 units and back. Virtual square viewport extent side×24+48. | New SceneIndex2D; eight brute pick2D calls (includes scene collection each time); eight indexed queries including query counters; four transforms; explicit index.refresh; eight refreshed indexed queries. |
+| grid-pick-refresh-2d-v1 | 8×8, 16×16, 32×32 circles (64, 256, 1024 objects), pitch 24, radius 5. Four center hits and four horizontal-gap misses per batch, four first-row nodes shift 8 units and back. Virtual square viewport extent side×24+48. | New SceneIndex2D; eight brute pick2D calls (includes scene collection each time); eight indexed queries including query counters; four transforms; explicit index.refresh; eight refreshed indexed queries. |
 | shape-churn-2d-v1 | Canvas2D and SVG, 16 stable circles + 8 replaced rectangles per cycle, 320×240 logical, DPR 1 raster; fixed alternating positions. Pre-populate before warmup. | Scene remove/create/position mutation; synchronous renderer.render separately. |
 | mesh-texture-churn-3d-v1 | Chromium software WebGL2, two visible box meshes, one stable and one replaced (unique geometry and deterministic procedural 16×16 texture per cycle), shadows off, bloom 0, 320×240 DPR 1. Explicit fixture texture budget equal to three mipmapped textures. | Remove/create geometry/material/texture and set position; synchronous render separately, includes resource uploads/sweep when needed. |
 

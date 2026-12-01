@@ -17,11 +17,11 @@ async function measureExtended({spec,warmup,samples}){
         const scene=new Scene2D(),camera=new Camera2D(),nodes=[],side=spec.side;
         const extent=side*24+48,position=i=>[(i%side)*24-(side-1)*12,Math.floor(i/side)*24-(side-1)*12];
         for(let i=0;i<spec.objects;i++)nodes.push(scene.add(Shape2D.circle('cell-'+i,5)).setPosition(...position(i)));
-        // Four first-row hits and four same-column misses, shifted with the chosen four nodes.
+        // Four first-row hits and four horizontal-gap misses, shifted with the chosen four nodes.
         let shift=0;
         const queries=()=>Array.from({length:8},(_,i)=>{
             const [x,y]=position(i%4);
-            return [x+extent/2,y+extent/2+shift+(i>=4?12:0)];
+            return [x+extent/2+(i>=4?12:0),y+extent/2+shift];
         });
         const expected=()=>[...nodes.slice(0,4),null,null,null,null];
         const brute=qs=>qs.map(([x,y])=>pick2D(scene,camera,x,y,extent,extent)?.node??null);
