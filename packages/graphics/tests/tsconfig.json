@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "skipLibCheck": false,
+    "types": [],
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "types.ts",
+    "types-2d.ts",
+    "vector-types.ts",
+    "../examples/react-topology.tsx",
+    "../examples/react-3d.tsx",
+    "../examples/react-vector.tsx",
+    "tile-types.ts",
+    "../examples/react-tilemap.tsx",
+    "performance-types.ts",
+    "../examples/react-performance.tsx",
+    "quality-types.ts",
+    "browser-client.tsx"
+  ]
+}

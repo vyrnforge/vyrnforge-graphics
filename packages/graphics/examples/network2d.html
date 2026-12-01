@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyrnforge Graphics 2D — Topology</title>
+<style>
+body{margin:0;font:15px system-ui;color:#e2edf3;background:#0b131e}
+header,aside{padding:18px 24px}h1{font-size:20px;margin:0}p{color:#a6bbc9}
+#stage{height:65vh;min-height:300px;border-block:1px solid #314456}
+button{margin:4px;padding:8px 14px;background:#233948;color:white;border:1px solid #526979;border-radius:5px}
+button:focus-visible{outline:3px solid #79d6bd}button[aria-pressed=true]{background:#89632c}
+</style></head>
+<body>
+<header><h1>Vyrnforge Graphics 2D</h1><p>Native topology · drag to pan, wheel to zoom, click to select. Use the buttons for keyboard selection.</p></header>
+<div id="stage"></div>
+<aside><div id="nodes" aria-label="Topology nodes"></div><button id="plus">Zoom in</button><button id="minus">Zoom out</button><button id="reset">Reset camera</button><p id="status" role="status">No selection</p></aside>
+<script type="module" src="./network2d.js"></script></body></html>

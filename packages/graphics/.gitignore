@@ -1,0 +1,7 @@
+/examples/standalone.html
+/examples/preview.png
+/*.tgz
+/node_modules/
+/package-lock.json
+
+/dist/

@@ -1,0 +1,59 @@
+name: Graphics Validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 2,5'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: graphics-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    name: Private candidate and Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm verify:candidate
+      - run: node tooling/verify-boundaries.mjs
+      - run: git diff --exit-code
+  browser:
+    name: Browser conformance (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm build
+      - run: pnpm --filter @vyrnforge/graphics exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm test:browser
+        env:
+          VF_BROWSER: ${{ matrix.browser }}
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [candidate, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all baseline evidence
+        env:
+          CANDIDATE: ${{ needs.candidate.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          test "$CANDIDATE" = success
+          test "$BROWSER" = success
+          echo "Private baseline machine evidence passed; not release or physical GPU qualification."

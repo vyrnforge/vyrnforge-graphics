@@ -1,0 +1,15 @@
+name: Validation dependencies
+description: Install the independent frozen Graphics workspace
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - shell: bash
+      run: corepack enable
+    - shell: bash
+      run: |
+        test -f pnpm-lock.yaml || { echo "Missing independent lockfile; generate and commit it first." >&2; exit 1; }
+        pnpm install --frozen-lockfile --ignore-scripts

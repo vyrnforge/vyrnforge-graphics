@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyrnforge — Vector Studio</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b121d;color:#e0eaf4}
+body{margin:0}header,aside{padding:20px 26px}h1{font-size:22px;margin:0}p{color:#a5b9cc}#stage{height:64vh;min-height:360px;border-block:1px solid #344453}
+button{font:inherit;padding:9px 14px;margin:4px;background:#213547;color:#ecf4fb;border:1px solid #526f87;border-radius:6px}
+button:focus-visible{outline:3px solid #75d4bb}button[aria-pressed=true]{background:#785c2d}label{display:inline-flex;gap:8px;align-items:center;margin:12px}
+</style></head><body>
+<header><h1>Vyrnforge Graphics 2D — Vector Studio</h1><p>Native Bézier paths, gradients, nested clipping, text and selection.</p></header>
+<div id="stage"></div>
+<aside><div id="selection" aria-label="Select an object"></div>
+<label>Rotation <input id="angle" type="range" min="-180" max="180" value="0"></label>
+<label>Zoom <input id="zoom" type="range" min="50" max="180" value="100"></label>
+<button id="clip" aria-pressed="true">Clipping on</button><button id="reset">Reset</button>
+<p id="status" role="status">No selection</p></aside>
+<script type="module" src="./vector2d.js"></script></body></html>
