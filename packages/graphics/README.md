@@ -1,6 +1,6 @@
 # Vyrnforge Graphics SDK 0.10.0-rc.2 — candidate
 
-One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental, private, outside the approved VyrnForge workspace until adoption review.
+One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental and private, now in the independent Graphics repository. Human migration acceptance and production qualification remain pending.
 
 | Module | Capability |
 | --- | --- |
@@ -40,9 +40,9 @@ export function Diagram(){
 }
 ```
 
-Run `npm install`, `npm run build`, `npm test`, `npm run typecheck` locally. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. Serve this directory using `python -m http.server 8000` and open `/examples/network2d.html`, `/examples/vector2d.html`, `/examples/tilemap.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
+From the repository root use the pinned toolchain and `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm build`, `pnpm test` and `pnpm typecheck`. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. Serve this directory using `python -m http.server 8000` and open `/examples/network2d.html`, `/examples/vector2d.html`, `/examples/tilemap.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
 
-See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTION.md), [validation](docs/VALIDATION.md). Angular, Vue, further Elements development, GPU 2D, retained SVG diffing, texture atlases, spatial optimization and public workspace integration are deferred.
+See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTION.md), [validation](docs/VALIDATION.md). Angular, Vue, further Elements development, GPU 2D, texture atlases and public distribution are deferred. Existing retained SVG and spatial optimizations are described below. The linked versioned adoption and validation records are historical; current qualification is tracked in the [independent repository](https://github.com/vyrnforge/vyrnforge-graphics/issues/3).
 
 
 ## 0.7 advanced 2D
@@ -54,11 +54,11 @@ Conservative culling, visible tile ranges, opaque color run batching, explicit s
 
 
 ## Release candidate
-See [release candidate](docs/RELEASE-CANDIDATE.md) for advanced 3D and outstanding gates. Run `npm run verify` and `npm run test:browser` (install Playwright browser first). This remains private and not certified for production.
+See [release candidate](docs/RELEASE-CANDIDATE.md) for advanced 3D and outstanding gates. From the repository root run `pnpm verify:candidate` and `pnpm test:browser` (install the selected Playwright browser first). This remains private and not certified for production.
 
 
-Private evaluation packaging: `npm run verify:candidate` validates the exact local tarball without React and with the locked React toolchain. No publication. See [adoption proposal](docs/ADOPTION-PROPOSAL.md).
+Private evaluation packaging: `pnpm verify:candidate` validates the exact local tarball without React and with the locked React toolchain. No publication. See [adoption proposal](docs/ADOPTION-PROPOSAL.md).
 
 
 ## Documentation portal
-The normal docs build includes real React 2D/3D evaluation playgrounds and source-backed API pages. The browser demo bundles are available to documentation visitors; this is not npm publication, stable adoption, or a new workspace package. Native Web executable previews remain opt-in. See `apps/docs/graphics-examples/README.md` for routes and limitations.
+The former UI documentation portal is historical context, not a deployed Graphics site. Native HTML examples can be served from this package directory after building; React TSX examples are integration samples for a React application. The independent documentation/playground is planned, not deployed. See [current candidate evidence](docs/CURRENT-CANDIDATE.md).
