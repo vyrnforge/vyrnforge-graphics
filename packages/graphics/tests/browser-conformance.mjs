@@ -49,6 +49,24 @@ try{
         return first===v.surface.querySelector('circle')&&v.stats.svgCreated===0;
     });
     assert(stable);
+    // Round trip must keep the native viewport, caller model and selection.
+    const beforeSwitch=await page.evaluate(()=>{
+        const v=window.graphicsTest.view2;
+        window.graphicsRoundTrip={viewport:v,surface:v.surface,scene:v.scene,camera:v.camera,selected:v.selected};
+        return v.backend;
+    });
+    assert.equal(beforeSwitch,'svg');
+    await page.evaluate(()=>window.renderGraphics('canvas'));
+    await page.waitForFunction(()=>window.graphicsTest.view2.backend==='canvas'&&window.graphicsTest.view2.stats?.shapes===1);
+    assert(await page.evaluate(()=>{
+        const v=window.graphicsTest.view2,b=window.graphicsRoundTrip;
+        return v===b.viewport&&v.scene===b.scene&&v.camera===b.camera&&v.selected===b.selected&&
+            v.surface!==b.surface&&!b.surface.isConnected&&v.surface.isConnected;
+    }));
+    assert.equal(await page.locator('#root svg').count(),0);
+    assert.equal(await page.locator('#root canvas').count(),2);
+    await page.getByRole('img',{name:'2D graphic'}).click({position:{x:160,y:120}});
+    await page.waitForFunction(()=>window.graphicsTest.picks===2);
     await page.evaluate(()=>window.disposeGraphics());
     await page.waitForFunction(()=>document.getElementById('root').children.length===0);
     assert(await page.evaluate(()=>window.graphicsTest.instances.length>=4&&window.graphicsTest.instances.every(v=>v.disposed)));
