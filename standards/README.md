@@ -12,8 +12,8 @@ VG-01 through VG-03 are condensed repository transcriptions of agreed discussion
 | [VG-04](VG-04.md) | Rendering Architecture | Initial engineering draft |
 | [VG-05](VG-05.md) | Public API & Framework Integration | Initial engineering draft |
 | [VG-06](VG-06.md) | Lifecycle & Resource Management | Initial engineering draft |
-| VG-07 | Performance & Scalability | Not drafted |
-| [VG-08](VG-08.md) | Testing & Conformance | Initial draft |
+| [VG-07](VG-07.md) | Performance & Scalability | Initial engineering draft |
+| [VG-08](VG-08.md) | Testing & Conformance | Elaborated engineering draft |
 | [VG-09](VG-09.md) | Repository, Development & CI/CD Architecture | Initial draft |
 | VG-10 | Documentation & Examples | Not drafted |
 | [VG-11](VG-11.md) | Release, Versioning & Compatibility | Initial draft |

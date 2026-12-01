@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {chromium,firefox,webkit} from '@playwright/test';
+import {runBenchmarkSmoke} from './browser-benchmark.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const temp=await mkdtemp(path.join(tmpdir(),'vf-graphics-'));
@@ -17,6 +18,7 @@ const server=createServer(async(req,res)=>{
         const url=new URL(req.url,'http://localhost');
         if(url.pathname==='/'){res.setHeader('Content-Type','text/html');res.end(html);}
         else if(url.pathname==='/client.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(bundle));}
+        else if(url.pathname==='/examples/performance-scene.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(path.join(root,'examples/performance-scene.js')));}
         else if(/^\/dist\/[\w./-]+\.js$/.test(url.pathname)){
             const file=path.resolve(root,'.'+url.pathname);
             if(!file.startsWith(path.join(root,'dist')+path.sep))throw Error('Invalid path');
@@ -29,7 +31,8 @@ const engine=process.env.VF_BROWSER??'chromium';
 const type={chromium,firefox,webkit}[engine];
 let browser;
 try{
-    browser=await type.launch(engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+    const launchOptions=engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{};
+    browser=await type.launch(launchOptions);
     const page=await browser.newPage({viewport:{width:800,height:800}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:'+server.address().port);
@@ -97,6 +100,7 @@ try{
         assert(result.pixel.slice(0,3).some(v=>v>30));
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
     }
+    await runBenchmarkSmoke({page,browser,engine,root,launchOptions});
     assert.deepEqual(errors,[]);
     console.log(engine+': native 2D, React StrictMode, 3D Canvas, SVG retention and cleanup passed');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true});}
