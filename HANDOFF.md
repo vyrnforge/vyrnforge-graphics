@@ -1,4 +1,6 @@
-# Initial owner handoff
+# Initial owner handoff — historical provisioning record
+
+These steps describe the original bootstrap, not current setup instructions. The independent lockfile and protected main ci-gate are established; see [MIGRATION.md](MIGRATION.md) and [README.md](README.md) for current evidence and setup. Do not reapply administrative provisioning as ordinary development.
 1. Review bootstrap v2 payloads and run base and actions apply/verify in the local bootstrap directory. Do not apply protection yet.
 2. Clone the independent repository, use .node-version and pinned pnpm, generate pnpm-lock.yaml with pnpm install --lockfile-only. Review dependency resolutions and commit the lockfile only on a bootstrap branch. Do not copy the UI lockfile.
 3. Run frozen install, pnpm verify:candidate, and node tooling/verify-boundaries.mjs locally. Open a PR. CI runs candidate verification including Chromium and Firefox/WebKit. Fix any failures before merging. The initial missing-lockfile workflow fails intentionally.

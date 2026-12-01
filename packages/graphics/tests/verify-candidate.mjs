@@ -1,6 +1,7 @@
 /** Required private candidate verification. No registry publication or artifact upload. */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -35,6 +36,10 @@ try {
     assert(packed.files.every(f=>/^(?:dist\/|docs\/|README\.md$|LICENSE$|package\.json$)/.test(f.path)), 'Unexpected source or test in packed payload');
     const tarball = path.join(temp, path.basename(packed.filename));
     await access(tarball);
+    const bytes = await readFile(tarball);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
+    assert.equal(packed.integrity, integrity, 'npm pack integrity does not match tarball bytes');
     const consumer = path.join(temp,'consumer');
     const modules = path.join(consumer,'node_modules');
     const scope = path.join(modules,'@vyrnforge');
@@ -44,6 +49,11 @@ try {
     // Both archive and extraction directory are relative to the temporary cwd.
     run('tar',['-xzf',path.basename(tarball),'-C',path.relative(temp,scope).split(path.sep).join('/')],temp);
     await rename(path.join(scope,'package'),path.join(scope,'graphics'));
+    const installed = path.join(scope,'graphics');
+    const extracted = JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
+    for(const key of ['name','version','private','type','license','exports','peerDependencies','peerDependenciesMeta'])
+        assert.deepEqual(extracted[key],manifest[key], 'Packed manifest mismatch: '+key);
+    assert.deepEqual(await readFile(path.join(installed,'LICENSE')), await readFile(path.join(repository,'LICENSE')));
     await writeFile(path.join(consumer,'package.json'),JSON.stringify({private:true,type:'module'}));
     const entries=Object.keys(manifest.exports).map(k=>k==='.'?manifest.name:manifest.name+'/'+k.slice(2));
     const native=entries.filter(k=>!k.includes('/react'));
@@ -83,6 +93,11 @@ console.log('Packed React consumer: passed');
     await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts']}));
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
+    assert.equal(createHash('sha256').update(await readFile(tarball)).digest('hex'),sha256,'Tarball changed during verification');
+    console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
+        checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),githubRunId:process.env.GITHUB_RUN_ID??null,
+        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,npm:run(npm,['--version'],root,true).trim(),
+        sha256,integrity,bytes:bytes.length,scope:'local tarball native/React runtime and types; browser uses built dist',retained:false}));
 } finally {
     await rm(temp,{recursive:true,force:true});
 }
