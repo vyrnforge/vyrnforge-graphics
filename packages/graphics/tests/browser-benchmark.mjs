@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
 import {readFile,readdir} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,8 +44,8 @@ async function measure({backend,warmup,samples}) {
         }
         if(backend==='webgl2'&&renderer.gl.getError()!==0)throw Error('Benchmark WebGL error');
         return {backend,ms,counters,userAgent:navigator.userAgent,
-            surface:{logicalWidth:width,logicalHeight:height,backingWidth:backend==='svg'?width:surface.width,
-                backingHeight:backend==='svg'?height:surface.height,requestedDpr:dpr,devicePixelRatio:window.devicePixelRatio}};
+            surface:{logicalWidth:width,logicalHeight:height,backingWidth:backend==='svg'?null:surface.width,
+                backingHeight:backend==='svg'?null:surface.height,requestedDpr:backend==='svg'?null:dpr,devicePixelRatio:window.devicePixelRatio}};
     } finally {try{renderer?.dispose();}finally{surface.remove();}}
 }
 
@@ -70,7 +71,8 @@ export async function runBenchmarkSmoke({page,browser,engine,root,launchOptions}
     const warmup=sampleCount(process.env.VF_BENCHMARK_WARMUP,5,true);
     const samples=sampleCount(process.env.VF_BENCHMARK_SAMPLES,20);
     const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
-    const common={checkoutSha:git('rev-parse','HEAD'),dirty:!!git('status','--porcelain','--untracked-files=normal'),
+    const require=createRequire(path.join(root,'package.json'));
+    const common={playwrightVersion:require('@playwright/test/package.json').version,checkoutSha:git('rev-parse','HEAD'),dirty:!!git('status','--porcelain','--untracked-files=normal'),
         distSha256:await digestDist(root),buildScope:'built dist, not packed artifact',
         githubSha:process.env.GITHUB_SHA??null,githubRunId:process.env.GITHUB_RUN_ID??null,
         githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,githubEvent:process.env.GITHUB_EVENT_NAME??null,

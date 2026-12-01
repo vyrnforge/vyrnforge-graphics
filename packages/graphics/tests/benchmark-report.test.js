@@ -7,7 +7,7 @@ test('benchmark distribution uses nearest rank, preserves raw order and rejects 
     assert.deepEqual(distribution(samples),{count:5,min:0,p50:3,p95:9,p99:9,max:9});
     assert.deepEqual(samples,[9,1,5,0,3]);
     assert.deepEqual(distribution([0]),{count:1,min:0,p50:0,p95:0,p99:0,max:0});
-    for(const invalid of [[],[NaN],[Infinity],[-1],['1'],[null]]) assert.throws(()=>distribution(invalid));
+    for(const invalid of [[],[NaN],[Infinity],[-1],['1'],[null],Array(2)]) assert.throws(()=>distribution(invalid));
 });
 test('benchmark sample settings and scoped counter summaries validate structure, not speed',()=>{
     assert.equal(sampleCount(undefined,20),20);
@@ -31,4 +31,9 @@ test('benchmark report retains scope and rejects missing or inconsistent evidenc
     assert.throws(()=>makeReport({...meta,samples:3},result));
     assert.throws(()=>makeReport(meta,{...result,backend:'svg'}));
     assert.throws(()=>makeReport(meta,{...result,counters:[]}));
+    const svgMeta={...meta,backend:'svg'};
+    const svgResult={...result,backend:'svg',surface:{...result.surface,backingWidth:null,backingHeight:null,requestedDpr:null}};
+    assert.equal(makeReport(svgMeta,svgResult).surface.backingWidth,null);
+    assert.throws(()=>makeReport(svgMeta,{...svgResult,surface:result.surface}));
+    assert.throws(()=>makeReport(meta,{...result,surface:svgResult.surface}));
 });

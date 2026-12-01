@@ -4,7 +4,7 @@ export const schema = 'graphics-benchmark-v1';
 
 export function distribution(samples) {
     assert(Array.isArray(samples) && samples.length > 0, 'Nonempty samples required');
-    assert(samples.every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0), 'Invalid timing sample');
+    assert(Array.from(samples).every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0), 'Invalid timing sample');
     const sorted = [...samples].sort((a,b) => a-b);
     const q = p => sorted[Math.ceil(p*sorted.length)-1];
     return { count: sorted.length, min: sorted[0], p50: q(.5), p95: q(.95), p99: q(.99), max: sorted.at(-1) };
@@ -41,8 +41,12 @@ export function makeReport(meta, result) {
     assert.equal(result.ms.length,meta.samples,'Timing count mismatch');
     assert.equal(result.counters.length,meta.samples,'Counter count mismatch');
     assert.equal(result.backend,meta.backend,'Backend mismatch');
-    for(const key of ['logicalWidth','logicalHeight','backingWidth','backingHeight','requestedDpr','devicePixelRatio']) {
+    for(const key of ['logicalWidth','logicalHeight','devicePixelRatio']) {
         assert(Number.isFinite(result.surface[key]) && result.surface[key] > 0,'Missing surface metadata: '+key);
+    }
+    for(const key of ['backingWidth','backingHeight','requestedDpr']) {
+        if(meta.backend==='svg') assert.equal(result.surface[key],null,'SVG has no renderer-owned raster backing: '+key);
+        else assert(Number.isFinite(result.surface[key]) && result.surface[key] > 0,'Missing raster metadata: '+key);
     }
     const timing = distribution(result.ms);
     return {schema,meta, surface:result.surface,metric:'cpu-render-call-wall-ms',quantile:'nearest-rank',
