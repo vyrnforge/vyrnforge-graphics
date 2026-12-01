@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { resolveNpmCli, resolvePlaywrightCli, runExecutable } from './subprocess.mjs';
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { sha256, snapshotTree, requireArchiveMatch, checkInventory, verifyUnchanged } from './artifact-identity.mjs';
+import { access, appendFile, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -17,6 +18,9 @@ const playwrightCli = resolvePlaywrightCli(require);
 const run = (cmd, args, cwd = root, capture = false, env = process.env) =>
     runExecutable(cmd,args,{cwd,env,capture});
 const npm = (args,cwd=root,capture=false) => run(process.execPath,[npmCli,...args],cwd,capture);
+const browserRequested=process.env.CI==='true'||process.argv.includes('--browser');
+const engine=process.env.VF_BROWSER??'chromium';
+assert(['chromium','firefox','webkit'].includes(engine),'Unsupported browser');
 const manifest = JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
 assert.equal(manifest.private, true);
 assert.equal(manifest.name, '@vyrnforge/graphics');
@@ -38,7 +42,8 @@ try {
     const tarball = path.join(temp, path.basename(packed.filename));
     await access(tarball);
     const bytes = await readFile(tarball);
-    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const archiveSha256 = sha256(bytes);
+    requireArchiveMatch(archiveSha256,process.env.VF_EXPECTED_PACK_SHA256);
     const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
     assert.equal(packed.integrity, integrity, 'npm pack integrity does not match tarball bytes');
     const consumer = path.join(temp,'consumer');
@@ -51,6 +56,22 @@ try {
     run('tar',['-xzf',path.basename(tarball),'-C',path.relative(temp,scope).split(path.sep).join('/')],temp);
     await rename(path.join(scope,'package'),path.join(scope,'graphics'));
     const installed = path.join(scope,'graphics');
+    const packageTree=await snapshotTree(installed);
+    checkInventory(packageTree.files,packed.files);
+    const dist=await snapshotTree(path.join(installed,'dist'));
+    assert.deepEqual(dist,await snapshotTree(path.join(root,'dist')),'Packed dist differs from the single build');
+    const provenance={checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),
+        githubSha:process.env.GITHUB_SHA??null,githubRunId:process.env.GITHUB_RUN_ID??null,
+        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,githubEvent:process.env.GITHUB_EVENT_NAME??null,
+        platform:process.platform,arch:process.arch,node:process.version,npm:npm(['--version'],root,true).trim(),
+        pnpmPin:JSON.parse(await readFile(path.join(repository,'package.json'),'utf8')).packageManager,
+        lockSha256:sha256(await readFile(path.join(repository,'pnpm-lock.yaml'))),
+        playwrightVersion:require('@playwright/test/package.json').version,
+        esbuildVersion:require('esbuild/package.json').version,typescriptVersion:require('typescript/package.json').version,
+        reactVersion:require('react/package.json').version,reactDomVersion:require('react-dom/package.json').version,
+        dirty:!!run('git',['status','--porcelain','--untracked-files=normal'],repository,true).trim(),
+        archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
+    const identity={tarball,installed,archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
     const extracted = JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
     for(const key of ['name','version','private','type','license','exports','peerDependencies','peerDependenciesMeta'])
         assert.deepEqual(extracted[key],manifest[key], 'Packed manifest mismatch: '+key);
@@ -94,17 +115,23 @@ console.log('Packed React consumer: passed');
     await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts']}));
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
-    assert.equal(createHash('sha256').update(await readFile(tarball)).digest('hex'),sha256,'Tarball changed during verification');
+    await verifyUnchanged(identity);
+    let browserEvidence=null;
+    if(browserRequested){
+        if(process.env.CI==='true')run(process.execPath,[playwrightCli,'install','--with-deps',engine],root);
+        const {runBrowserConformance}=await import('./browser-conformance.mjs');
+        browserEvidence=await runBrowserConformance({root,consumer,installed,artifact:provenance,engine});
+    }
+    await verifyUnchanged(identity);
+    if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
-        checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),githubRunId:process.env.GITHUB_RUN_ID??null,
-        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,npm:npm(['--version'],root,true).trim(),
-        sha256,integrity,bytes:bytes.length,scope:'local tarball native/React runtime and types; browser uses built dist',retained:false}));
+        ...provenance,sha256:archiveSha256,integrity,bytes:bytes.length,files:packageTree.files.length,
+        canonicalMatch:process.env.VF_EXPECTED_PACK_SHA256===undefined?null:true,
+        scope:'single local build/pack; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),
+        browser:browserEvidence?.browser??null,retained:false}));
+    // Only non-secret digest metadata crosses jobs, never archive bytes or paths.
+    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\n');
 } finally {
     await rm(temp,{recursive:true,force:true});
-}
-if(process.env.CI==='true'){
-    // Install with the same package-local Playwright version used by the browser harness.
-    run(process.execPath,[playwrightCli,'install','--with-deps','chromium'],root);
-    run(process.execPath,['tests/browser-conformance.mjs'],root,false,{...process.env,VF_BROWSER:'chromium'});
 }
 console.log('Graphics private candidate verification passed.');

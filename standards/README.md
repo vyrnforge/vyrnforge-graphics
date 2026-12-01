@@ -32,3 +32,7 @@ This convention governs M2 engineering work; it does not grant approval to exist
 - Exceptions identify requirement ID, affected scope, rationale/risk, compensating controls, accountable role, expiration/review trigger and follow-up. Exceptions cannot waive branch protection, required CI, license, publication authorization or approved strategic boundaries. Strategic changes and unresolved conflicts require owner decision; routine elaboration stays within authorized direction.
 - Keep a decision record for significant architectural choices: context, alternatives, rationale, compatibility implications, consequences, evidence, status and follow-up. No decision record is needed for trivial implementation choices.
 - A standard's status changes only with recorded authority and evidence of reconciliation. Merging a draft is not approval. Repository code is implementation evidence, not automatic normative authority.
+
+## M3 implementation evidence
+
+The M2 traceability matrix is the dated baseline, not a live claim about later executions. See [M3 portability](M3-portability.md), [artifact qualification and retention design](M3-artifact-qualification.md) and [M3 issue #9](https://github.com/vyrnforge/vyrnforge-graphics/issues/9) for subsequent evidence and remaining gaps.

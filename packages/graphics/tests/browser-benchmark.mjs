@@ -1,9 +1,4 @@
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {createRequire} from 'node:module';
-import {readFile,readdir} from 'node:fs/promises';
 import os from 'node:os';
-import path from 'node:path';
 import {makeReport,sampleCount} from './benchmark-report.mjs';
 
 // Serialized into the browser; no closure over Node state.
@@ -49,33 +44,10 @@ async function measure({backend,warmup,samples}) {
     } finally {try{renderer?.dispose();}finally{surface.remove();}}
 }
 
-async function digestDist(root) {
-    const hash=createHash('sha256');
-    async function visit(dir,relative='') {
-        const entries=await readdir(dir,{withFileTypes:true});
-        entries.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
-        for(const e of entries){
-            const rel=relative+e.name,absolute=path.join(dir,e.name);
-            if(e.isDirectory())await visit(absolute,rel+'/');
-            else if(e.isFile()){
-                const bytes=await readFile(absolute);
-                hash.update(JSON.stringify([rel,bytes.length])+'\n');hash.update(bytes);
-            }else throw Error('Unexpected dist entry: '+rel);
-        }
-    }
-    await visit(path.join(root,'dist'));
-    return hash.digest('hex');
-}
-
-export async function runBenchmarkSmoke({page,browser,engine,root,launchOptions}) {
+export async function runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact}) {
     const warmup=sampleCount(process.env.VF_BENCHMARK_WARMUP,5,true);
     const samples=sampleCount(process.env.VF_BENCHMARK_SAMPLES,20);
-    const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
-    const require=createRequire(path.join(root,'package.json'));
-    const common={playwrightVersion:require('@playwright/test/package.json').version,checkoutSha:git('rev-parse','HEAD'),dirty:!!git('status','--porcelain','--untracked-files=normal'),
-        distSha256:await digestDist(root),buildScope:'built dist, not packed artifact',
-        githubSha:process.env.GITHUB_SHA??null,githubRunId:process.env.GITHUB_RUN_ID??null,
-        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,githubEvent:process.env.GITHUB_EVENT_NAME??null,
+    const common={...artifact,buildScope:'extracted private archive',
         browser:engine,browserVersion:browser.version(),node:process.version,platform:os.platform()+' '+os.release()+' '+os.arch(),
         cpu:os.cpus()[0]?.model??'unknown',logicalCpuCount:os.cpus().length,hostMemoryBytes:os.totalmem(),
         launchOptions,warmup,samples};

@@ -69,7 +69,7 @@
     "typecheck": "npm run build && tsc --noEmit -p tests/tsconfig.json",
     "test:react": "npm run build && node --test tests/react-view.test.js tests/react-ssr.test.js",
     "prepack": "npm run build",
-    "test:browser": "node tests/browser-conformance.mjs",
+    "test:browser": "node tests/verify-candidate.mjs --browser",
     "verify": "npm run build && node --test tests/*.test.js && tsc --noEmit -p tests/tsconfig.json",
     "verify:candidate": "node tests/verify-candidate.mjs"
   },

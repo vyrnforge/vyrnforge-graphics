@@ -16,16 +16,20 @@ jobs:
     name: Private candidate and Chromium
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      pack_sha256: ${{ steps.pack.outputs.pack_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - run: pnpm verify:candidate
+      - id: pack
+        run: pnpm verify:candidate
       - run: node tooling/verify-boundaries.mjs
       - run: git diff --exit-code
   browser:
     name: Browser conformance (${{ matrix.browser }})
+    needs: candidate
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -37,11 +41,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - run: pnpm build
-      - run: pnpm --filter @vyrnforge/graphics exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm test:browser
         env:
           VF_BROWSER: ${{ matrix.browser }}
+          VF_EXPECTED_PACK_SHA256: ${{ needs.candidate.outputs.pack_sha256 }}
+      - run: git diff --exit-code
   windows-candidate:
     name: Private candidate (Windows)
     runs-on: windows-latest

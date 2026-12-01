@@ -1,11 +1,11 @@
 import {StrictMode, useMemo} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Graphics2D} from '../dist/react/2d.js';
-import {Graphics3D} from '../dist/react/3d.js';
-import {Scene2D,Shape2D,Camera2D} from '../dist/2d/index.js';
-import type {GraphicsViewport2D} from '../dist/2d/index.js';
-import {Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,GeometryLOD} from '../dist/3d/index.js';
-import type {GraphicsViewport3D} from '../dist/3d/index.js';
+import {Graphics2D} from '@vyrnforge/graphics/react/2d';
+import {Graphics3D} from '@vyrnforge/graphics/react/3d';
+import {Scene2D,Shape2D,Camera2D} from '@vyrnforge/graphics/2d';
+import type {GraphicsViewport2D} from '@vyrnforge/graphics/2d';
+import {Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,GeometryLOD} from '@vyrnforge/graphics/3d';
+import type {GraphicsViewport3D} from '@vyrnforge/graphics/3d';
 const host=document.getElementById('root')!;
 const root=createRoot(host);
 const state={view2:null as GraphicsViewport2D|null,view3:null as GraphicsViewport3D|null,instances:[] as (GraphicsViewport2D|GraphicsViewport3D)[],picks:0};
