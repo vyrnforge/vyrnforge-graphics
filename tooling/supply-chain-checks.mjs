@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 
 // Scoped to the current pnpm v9 lockfile's two YAML documents; no general YAML parser.
 // Fail closed if the reviewed package/resolution structure changes.
@@ -29,8 +30,13 @@ export function verifyLockIntegrity(source){
 export function checkDisclosure(path,source){
     const organizational=(source.match(/https?:\/\/(?:docs|drive)\.google\.com\//gi)??[]).length;
     const credentials=(source.match(/(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[A-Z0-9]{16})/g)??[]).length;
-    const inherited=path==='packages/graphics/docs/ADOPTION-PROPOSAL.md'?1:0;
-    assert(organizational<=inherited,'Organizational link review required: '+path);
+    // Bind the inherited exception to the exact reviewed Git blob, not merely a path/count.
+    // Removing all organizational references clears this scoped guard; owner review still applies.
+    if(organizational){
+        const blob=createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');
+        assert(organizational===1&&path==='packages/graphics/docs/ADOPTION-PROPOSAL.md'&&
+            blob==='4c0c163e1a05ce273943cf00bf937fe74746325f','Organizational link review required: '+path);
+    }
     assert.equal(credentials,0,'Credential-like text review required: '+path);
     return {organizational,credentials};
 }
@@ -40,12 +46,22 @@ export function summarizeAudit(raw,status){
     let report;
     try{report=JSON.parse(raw);}catch{return {status:'unavailable',reason:'non-JSON registry response'};}
     const counts=report?.metadata?.vulnerabilities;
-    if(!counts||typeof counts!=='object'||!Object.values(counts).every(n=>Number.isSafeInteger(n)&&n>=0))
+    const levels=['info','low','moderate','high','critical'];
+    const valid=n=>Number.isSafeInteger(n)&&n>=0;
+    if(!counts||typeof counts!=='object'||Array.isArray(counts)||
+        !levels.every(k=>Object.hasOwn(counts,k)&&valid(counts[k]))||
+        !Object.keys(counts).every(k=>levels.includes(k)||k==='total'))
         return {status:'unavailable',reason:'unrecognized audit response'};
-    const severities=Object.fromEntries(['info','low','moderate','high','critical'].map(k=>[k,counts[k]??0]));
+    const severities=Object.fromEntries(levels.map(k=>[k,counts[k]]));
     const total=Object.values(severities).reduce((a,b)=>a+b,0);
-    if(status!==0&&total===0)return {status:'unavailable',reason:'audit exited without advisory counts'};
-    const advisories=Object.values(report.advisories??{}).map(a=>({
+    if(!Number.isSafeInteger(total)||(Object.hasOwn(counts,'total')&&counts.total!==total))
+        return {status:'unavailable',reason:'inconsistent advisory counts'};
+    const entries=report.advisories??{};
+    if(typeof entries!=='object'||Array.isArray(entries)||!Object.values(entries).every(a=>a&&typeof a==='object'))
+        return {status:'unavailable',reason:'unrecognized advisory details'};
+    if(total===0&&(status!==0||Object.keys(entries).length>0))
+        return {status:'unavailable',reason:'audit exited without consistent zero-advisory evidence'};
+    const advisories=Object.values(entries).map(a=>({
         package:typeof a.module_name==='string'?a.module_name:null,
         severity:typeof a.severity==='string'?a.severity:null,
         id:typeof a.github_advisory_id==='string'?a.github_advisory_id:(Number.isSafeInteger(a.id)?String(a.id):null)
