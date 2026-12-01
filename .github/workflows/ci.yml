@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm --filter @vyrnforge/graphics exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm test:browser
         env:
           VF_BROWSER: ${{ matrix.browser }}

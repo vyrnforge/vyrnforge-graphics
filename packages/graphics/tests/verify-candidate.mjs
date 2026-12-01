@@ -87,7 +87,8 @@ console.log('Packed React consumer: passed');
     await rm(temp,{recursive:true,force:true});
 }
 if(process.env.CI==='true'){
-    run(pnpm,['exec','playwright','install','--with-deps','chromium'],repository);
+    // Install with the same package-local Playwright version used by the browser harness.
+    run(pnpm,['exec','playwright','install','--with-deps','chromium'],root);
     run(process.execPath,['tests/browser-conformance.mjs'],root,false,{...process.env,VF_BROWSER:'chromium'});
 }
 console.log('Graphics private candidate verification passed.');
