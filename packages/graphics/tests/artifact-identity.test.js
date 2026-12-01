@@ -41,3 +41,17 @@ test('bundle provenance requires all packed dimensional inputs and rejects sourc
     assert.throws(()=>checkBundleInputs({},consumer,installed,source),/Missing packed/);
     assert.throws(()=>checkBundleInputs({...inputs,[path.join(source,'dist','index.js')]:{}},consumer,installed,source),/Source SDK/);
 });
+
+test('file diagnostics distinguish raw bytes from line-ending-only differences',async()=>{
+    const root=await mkdtemp(path.join(tmpdir(),'vf newline-'));
+    try{
+        const file=path.join(root,'entry.js');
+        await writeFile(file,'export {};\n');const lf=await snapshotTree(root);
+        await writeFile(file,'export {};\r\n');const crlf=await snapshotTree(root);
+        assert.notEqual(lf.sha256,crlf.sha256);
+        assert.notEqual(lf.files[0].sha256,crlf.files[0].sha256);
+        assert.equal(lf.files[0].lfNormalizedSha256,crlf.files[0].lfNormalizedSha256);
+        assert.equal(lf.files[0].crlf,0);assert.equal(crlf.files[0].crlf,1);
+        await writeFile(file,Buffer.from([0,255]));assert.equal((await snapshotTree(root)).files[0].lfNormalizedSha256,null);
+    }finally{await rm(root,{recursive:true,force:true});}
+});

@@ -123,6 +123,7 @@ console.log('Packed React consumer: passed');
         browserEvidence=await runBrowserConformance({root,consumer,installed,artifact:provenance,engine});
     }
     await verifyUnchanged(identity);
+    console.log('GRAPHICS_PACKAGE_FILES_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,packageTreeSha256:packageTree.sha256,platform:process.platform,files:packageTree.files}));
     if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
         ...provenance,sha256:archiveSha256,integrity,bytes:bytes.length,files:packageTree.files.length,
@@ -130,7 +131,7 @@ console.log('Packed React consumer: passed');
         scope:'single local build/pack; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),
         browser:browserEvidence?.browser??null,retained:false}));
     // Only non-secret digest metadata crosses jobs, never archive bytes or paths.
-    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\n');
+    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\npackage_tree_sha256='+packageTree.sha256+'\ndist_sha256='+dist.sha256+'\n');
 } finally {
     await rm(temp,{recursive:true,force:true});
 }

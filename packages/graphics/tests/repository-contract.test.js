@@ -57,6 +57,13 @@ test('validation workflow retains scoped read-only, pinned-action and fail-close
     assert.match(workflow,/test "\$CANDIDATE" = success/);
     assert.match(workflow,/test "\$BROWSER" = success/);
     assert.match(workflow,/test "\$WINDOWS" = success/);
+    assert.match(workflow,/test "\$LINUX_TREE" = "\$WINDOWS_TREE"/);
+    assert.match(workflow,/test "\$LINUX_DIST" = "\$WINDOWS_DIST"/);
+    assert.match(workflow,/LINUX_TREE: \$\{\{ needs\.candidate\.outputs\.package_tree_sha256 \}\}/);
+    assert.match(workflow,/WINDOWS_TREE: \$\{\{ needs\.windows-candidate\.outputs\.package_tree_sha256 \}\}/);
+    assert.match(workflow,/LINUX_DIST: \$\{\{ needs\.candidate\.outputs\.dist_sha256 \}\}/);
+    assert.match(workflow,/WINDOWS_DIST: \$\{\{ needs\.windows-candidate\.outputs\.dist_sha256 \}\}/);
+    assert.match(workflow,/run: node tooling\/registry-audit\.mjs/);
     assert.match(workflow,/WINDOWS: \$\{\{ needs\.windows-candidate\.result \}\}/);
     assert.match(install,/node-version-file: \.node-version/);
     assert.match(install,/pnpm install --frozen-lockfile --ignore-scripts/);
