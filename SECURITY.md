@@ -1,0 +1,2 @@
+# Security
+Do not report exploitable vulnerabilities in public issues. Contact the repository maintainers privately through the organization’s approved contact channel; no specific disclosure address is established here. Never place secrets in browser bundles. Review dependency reachability, licensing, supply-chain risk and runtime cost. CI defaults to read-only; trusted reviewed revisions only on physical GPU runners. Publication and credentials are deferred.

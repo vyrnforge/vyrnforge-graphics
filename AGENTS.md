@@ -1,0 +1,2 @@
+# Repository instructions
+Read standards/ and MIGRATION.md before modifying the engine. Native 2D and 3D remain independently consumable; React optional; no UI runtime dependency. Preserve candidate exports and source behavior during migration. No speculative abstractions, automatic publication, or source removal from UI. Add tests at the owning layer and report exact evidence and limitations. Do not bypass CI or change governance without approval. VG-08/09/11 are initial implementation drafts pending owner review.

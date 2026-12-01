@@ -1,0 +1,2 @@
+# Contribution
+Use focused branches and pull requests, reviewed compatibility intent, recorded tests, and explicit architecture decisions. Do not mix migration with engine redesign. Run the lowest reliable validation plus affected integration and packed-consumer tests. Unknown impact requires broad checks. Never commit secrets, generated distributions, local snapshots, or unlicensed assets. Keep the SDK private and do not publish or deploy without separate authorization. See standards/VG-08.md, VG-09.md and VG-11.md.

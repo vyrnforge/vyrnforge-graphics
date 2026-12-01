@@ -1,0 +1,23 @@
+{
+  "name": "vyrnforge-graphics-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24.18 <25",
+    "pnpm": ">=12.16 <13"
+  },
+  "scripts": {
+    "build": "pnpm --filter @vyrnforge/graphics build",
+    "test": "pnpm --filter @vyrnforge/graphics test",
+    "typecheck": "pnpm --filter @vyrnforge/graphics typecheck",
+    "verify:candidate": "pnpm --filter @vyrnforge/graphics verify:candidate",
+    "test:browser": "pnpm --filter @vyrnforge/graphics test:browser",
+    "check": "pnpm verify:candidate"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@changesets/cli": "3.0.3"
+  }
+}
