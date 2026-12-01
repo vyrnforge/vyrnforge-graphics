@@ -18,11 +18,15 @@ jobs:
     timeout-minutes: 30
     outputs:
       pack_sha256: ${{ steps.pack.outputs.pack_sha256 }}
+      package_tree_sha256: ${{ steps.pack.outputs.package_tree_sha256 }}
+      dist_sha256: ${{ steps.pack.outputs.dist_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
+      - name: Record registry advisory audit
+        run: node tooling/registry-audit.mjs
       - id: pack
         run: pnpm verify:candidate
       - run: node tooling/verify-boundaries.mjs
@@ -50,12 +54,17 @@ jobs:
     name: Private candidate (Windows)
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      pack_sha256: ${{ steps.pack.outputs.pack_sha256 }}
+      package_tree_sha256: ${{ steps.pack.outputs.package_tree_sha256 }}
+      dist_sha256: ${{ steps.pack.outputs.dist_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - name: Verify private candidate without browser installation
+      - id: pack
+        name: Verify private candidate without browser installation
         run: pnpm verify:candidate
         env:
           CI: 'false'
@@ -74,8 +83,24 @@ jobs:
           CANDIDATE: ${{ needs.candidate.result }}
           BROWSER: ${{ needs.browser.result }}
           WINDOWS: ${{ needs.windows-candidate.result }}
+          LINUX_TREE: ${{ needs.candidate.outputs.package_tree_sha256 }}
+          WINDOWS_TREE: ${{ needs.windows-candidate.outputs.package_tree_sha256 }}
+          LINUX_DIST: ${{ needs.candidate.outputs.dist_sha256 }}
+          WINDOWS_DIST: ${{ needs.windows-candidate.outputs.dist_sha256 }}
+          LINUX_ARCHIVE: ${{ needs.candidate.outputs.pack_sha256 }}
+          WINDOWS_ARCHIVE: ${{ needs.windows-candidate.outputs.pack_sha256 }}
         run: |
           test "$CANDIDATE" = success
           test "$BROWSER" = success
           test "$WINDOWS" = success
+          for digest in "$LINUX_TREE" "$WINDOWS_TREE" "$LINUX_DIST" "$WINDOWS_DIST" "$LINUX_ARCHIVE" "$WINDOWS_ARCHIVE"; do
+            [[ "$digest" =~ ^[a-f0-9]{64}$ ]] || exit 1
+          done
+          test "$LINUX_TREE" = "$WINDOWS_TREE"
+          test "$LINUX_DIST" = "$WINDOWS_DIST"
+          if test "$LINUX_ARCHIVE" = "$WINDOWS_ARCHIVE"; then
+            echo "Cross-platform archive bytes match."
+          else
+            echo "Cross-platform payload matches; archive encoding differs."
+          fi
           echo "Private baseline machine evidence passed; not release or physical GPU qualification."

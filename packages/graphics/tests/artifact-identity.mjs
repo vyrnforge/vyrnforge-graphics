@@ -17,7 +17,13 @@ export async function snapshotTree(root){
             else if(e.isFile()){
                 const bytes=await readFile(absolute);
                 hash.update(JSON.stringify([rel,bytes.length])+'\n');hash.update(bytes);
-                files.push({path:rel,size:bytes.length});
+                // Raw digests are authoritative; normalized digests and newline counts only diagnose differences.
+                const utf8=bytes.toString('utf8');
+                const text=Buffer.from(utf8,'utf8').equals(bytes)&&!bytes.includes(0);
+                files.push({path:rel,size:bytes.length,sha256:sha256(bytes),
+                    lf:text?(utf8.match(/\n/g)??[]).length:null,
+                    crlf:text?(utf8.match(/\r\n/g)??[]).length:null,
+                    lfNormalizedSha256:text?sha256(utf8.replace(/\r\n/g,'\n')):null});
             }else throw Error('Unexpected non-regular candidate entry: '+rel);
         }
     }
