@@ -5,6 +5,7 @@ import path from 'node:path';
 import {build} from 'esbuild';
 import {chromium,firefox,webkit} from '@playwright/test';
 import {runBenchmarkSmoke} from './browser-benchmark.mjs';
+import {runExtendedBenchmarks} from './browser-extended-benchmark.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
 
 export async function runBrowserConformance({root,consumer,installed,artifact,engine}){
@@ -19,6 +20,7 @@ server=createServer(async(req,res)=>{
     try{
         const url=new URL(req.url,'http://localhost');
         if(url.pathname==='/'){res.setHeader('Content-Type','text/html');res.end(html);}
+        else if(url.pathname==='/benchmark'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><html lang="en"><meta charset="utf-8"><title>Isolated benchmark</title><body></body></html>');}
         else if(url.pathname==='/client.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(bundle));}
         else if(url.pathname==='/examples/performance-scene.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(path.join(root,'examples/performance-scene.js')));}
         else if(/^\/dist\/[\w./-]+\.js$/.test(url.pathname)){
@@ -100,6 +102,7 @@ const type={chromium,firefox,webkit}[engine];
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
     }
     await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});
+    await runExtendedBenchmarks({browser,engine,baseUrl:'http://127.0.0.1:'+server.address().port,artifact,launchOptions});
     assert.deepEqual(errors,[]);
     console.log(engine+': native 2D, React StrictMode, 3D Canvas, SVG retention and cleanup passed');
     return {browser:engine,browserVersion:browser.version(),sdkInputs,scope:'extracted archive; React consumer bundle and native modules',passed:true};
