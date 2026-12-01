@@ -40,7 +40,9 @@ try {
     const scope = path.join(modules,'@vyrnforge');
     await mkdir(scope,{recursive:true});
     // Install the exact packed bytes into an isolated consumer, not a source symlink.
-    run('tar',['-xzf',tarball,'-C',scope],temp);
+    // GNU tar interprets a Windows drive-letter archive path as a remote host.
+    // Both archive and extraction directory are relative to the temporary cwd.
+    run('tar',['-xzf',path.basename(tarball),'-C',path.relative(temp,scope).split(path.sep).join('/')],temp);
     await rename(path.join(scope,'package'),path.join(scope,'graphics'));
     await writeFile(path.join(consumer,'package.json'),JSON.stringify({private:true,type:'module'}));
     const entries=Object.keys(manifest.exports).map(k=>k==='.'?manifest.name:manifest.name+'/'+k.slice(2));
