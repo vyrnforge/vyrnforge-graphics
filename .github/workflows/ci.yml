@@ -42,10 +42,26 @@ jobs:
       - run: pnpm test:browser
         env:
           VF_BROWSER: ${{ matrix.browser }}
+  windows-candidate:
+    name: Private candidate (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Verify private candidate without browser installation
+        run: pnpm verify:candidate
+        env:
+          CI: 'false'
+          NODE_OPTIONS: --throw-deprecation
+      - run: node tooling/verify-boundaries.mjs
+      - run: git diff --exit-code
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [candidate, browser]
+    needs: [candidate, browser, windows-candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,7 +69,9 @@ jobs:
         env:
           CANDIDATE: ${{ needs.candidate.result }}
           BROWSER: ${{ needs.browser.result }}
+          WINDOWS: ${{ needs.windows-candidate.result }}
         run: |
           test "$CANDIDATE" = success
           test "$BROWSER" = success
+          test "$WINDOWS" = success
           echo "Private baseline machine evidence passed; not release or physical GPU qualification."

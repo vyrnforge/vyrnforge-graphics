@@ -41,14 +41,19 @@ test('validation workflow retains scoped read-only, pinned-action and fail-close
         }
         assert.doesNotMatch(source,/\b(?:npm|pnpm|yarn|changeset(?:s)?)\s+(?:publish|deploy)\b|\bgh\s+release\s+create\b|\bgit\s+push\b/);
     }
-    assert.equal((workflow.match(/persist-credentials: false/g)??[]).length,2);
+    assert.equal((workflow.match(/persist-credentials: false/g)??[]).length,3);
+    assert.equal((workflow.match(/^\s*runs-on: windows-latest\r?$/gm)??[]).length,1);
+    assert.match(workflow,/windows-candidate:\s*\r?\n\s*name: Private candidate \(Windows\)\s*\r?\n\s*runs-on: windows-latest/);
+    assert.match(workflow,/name: Verify private candidate without browser installation\s*\r?\n\s*run: pnpm verify:candidate\s*\r?\n\s*env:\s*\r?\n\s*CI: 'false'\s*\r?\n\s*NODE_OPTIONS: --throw-deprecation/);
     assert.match(workflow,/matrix:\s*\r?\n\s*browser: \[firefox, webkit\]/);
     assert.match(workflow,/run: pnpm verify:candidate/);
     assert.match(workflow,/run: node tooling\/verify-boundaries\.mjs/);
     assert.match(workflow,/run: pnpm test:browser/);
-    assert.match(workflow,/ci-gate:\s*\r?\n\s*name: ci-gate\s*\r?\n\s*if: always\(\)\s*\r?\n\s*needs: \[candidate, browser\]/);
+    assert.match(workflow,/ci-gate:\s*\r?\n\s*name: ci-gate\s*\r?\n\s*if: always\(\)\s*\r?\n\s*needs: \[candidate, browser, windows-candidate\]/);
     assert.match(workflow,/test "\$CANDIDATE" = success/);
     assert.match(workflow,/test "\$BROWSER" = success/);
+    assert.match(workflow,/test "\$WINDOWS" = success/);
+    assert.match(workflow,/WINDOWS: \$\{\{ needs\.windows-candidate\.result \}\}/);
     assert.match(install,/node-version-file: \.node-version/);
     assert.match(install,/pnpm install --frozen-lockfile --ignore-scripts/);
     assert(existsSync(path.join(repository,'pnpm-lock.yaml')));
@@ -83,4 +88,13 @@ test('current docs link to tracked surfaces and match candidate version and entr
     for(const file of ['network2d.html','vector2d.html','tilemap.html','index.html','performance2d.html','react-3d.tsx','react-performance.tsx']){
         assert(existsSync(path.join(repository,'packages/graphics/examples',file)));
     }
+});
+
+test('Playwright has a single package owner and locked tested version',()=>{
+    assert(!Object.hasOwn(json('package.json').devDependencies,'@playwright/test'));
+    assert.equal(manifest.devDependencies['@playwright/test'],'1.65.1');
+    const lock=read('pnpm-lock.yaml');
+    assert.equal((lock.match(/^      '@playwright\/test':\r?$/gm)??[]).length,1);
+    assert.match(lock,/^      '@playwright\/test':\r?\n        specifier: 1\.65\.1\r?\n        version: 1\.65\.1\r?$/m);
+    assert.doesNotMatch(lock,/^  (?:'@playwright\/test|playwright(?:-core)?)@1\.64\.1'?:/m);
 });

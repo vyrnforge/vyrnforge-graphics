@@ -1,6 +1,6 @@
 /** Required private candidate verification. No registry publication or artifact upload. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { resolveNpmCli, resolvePlaywrightCli, runExecutable } from './subprocess.mjs';
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -12,10 +12,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repository = path.resolve(root, '../..');
 const require = createRequire(import.meta.url);
 const tsc = require.resolve('typescript/bin/tsc');
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+const npmCli = resolveNpmCli();
+const playwrightCli = resolvePlaywrightCli(require);
 const run = (cmd, args, cwd = root, capture = false, env = process.env) =>
-    execFileSync(cmd, args, { cwd, env, encoding: 'utf8', stdio: capture ? ['ignore','pipe','inherit'] : 'inherit', shell: process.platform === 'win32' && /\.cmd$/.test(cmd) });
+    runExecutable(cmd,args,{cwd,env,capture});
+const npm = (args,cwd=root,capture=false) => run(process.execPath,[npmCli,...args],cwd,capture);
 const manifest = JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
 assert.equal(manifest.private, true);
 assert.equal(manifest.name, '@vyrnforge/graphics');
@@ -31,7 +32,7 @@ run(process.execPath, [tsc,'--noEmit','-p','tests/tsconfig.json']);
 
 const temp = await mkdtemp(path.join(tmpdir(),'vf-graphics-private-'));
 try {
-    const packed = JSON.parse(run(npm,['pack','--ignore-scripts','--json','--pack-destination',temp],root,true))[0];
+    const packed = JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',temp],root,true))[0];
     assert(packed.files.some(f=>f.path==='LICENSE'));
     assert(packed.files.every(f=>/^(?:dist\/|docs\/|README\.md$|LICENSE$|package\.json$)/.test(f.path)), 'Unexpected source or test in packed payload');
     const tarball = path.join(temp, path.basename(packed.filename));
@@ -96,14 +97,14 @@ console.log('Packed React consumer: passed');
     assert.equal(createHash('sha256').update(await readFile(tarball)).digest('hex'),sha256,'Tarball changed during verification');
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
         checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),githubRunId:process.env.GITHUB_RUN_ID??null,
-        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,npm:run(npm,['--version'],root,true).trim(),
+        githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,node:process.version,npm:npm(['--version'],root,true).trim(),
         sha256,integrity,bytes:bytes.length,scope:'local tarball native/React runtime and types; browser uses built dist',retained:false}));
 } finally {
     await rm(temp,{recursive:true,force:true});
 }
 if(process.env.CI==='true'){
     // Install with the same package-local Playwright version used by the browser harness.
-    run(pnpm,['exec','playwright','install','--with-deps','chromium'],root);
+    run(process.execPath,[playwrightCli,'install','--with-deps','chromium'],root);
     run(process.execPath,['tests/browser-conformance.mjs'],root,false,{...process.env,VF_BROWSER:'chromium'});
 }
 console.log('Graphics private candidate verification passed.');
