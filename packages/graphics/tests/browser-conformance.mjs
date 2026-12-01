@@ -1,36 +1,35 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdtemp,rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {readFile,writeFile,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {chromium,firefox,webkit} from '@playwright/test';
 import {runBenchmarkSmoke} from './browser-benchmark.mjs';
+import {checkBundleInputs} from './artifact-identity.mjs';
 
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const temp=await mkdtemp(path.join(tmpdir(),'vf-graphics-'));
-const bundle=path.join(temp,'client.js');
-await build({entryPoints:[path.join(root,'tests/browser-client.tsx')],outfile:bundle,bundle:true,format:'esm',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"'}});
+export async function runBrowserConformance({root,consumer,installed,artifact,engine}){
+const entry=path.join(consumer,'browser-client.tsx'),bundle=path.join(consumer,'browser-client.js');
+let server,browser;
+try{
+await writeFile(entry,await readFile(path.join(root,'tests/browser-client.tsx')));
+const result=await build({absWorkingDir:consumer,entryPoints:[entry],outfile:bundle,bundle:true,metafile:true,format:'esm',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"'}});
+const sdkInputs=checkBundleInputs(result.metafile.inputs,consumer,installed,root);
 const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Graphics conformance</title><div id="root"></div><script type="module" src="/client.js"></script></html>';
-const server=createServer(async(req,res)=>{
+server=createServer(async(req,res)=>{
     try{
         const url=new URL(req.url,'http://localhost');
         if(url.pathname==='/'){res.setHeader('Content-Type','text/html');res.end(html);}
         else if(url.pathname==='/client.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(bundle));}
         else if(url.pathname==='/examples/performance-scene.js'){res.setHeader('Content-Type','text/javascript');res.end(await readFile(path.join(root,'examples/performance-scene.js')));}
         else if(/^\/dist\/[\w./-]+\.js$/.test(url.pathname)){
-            const file=path.resolve(root,'.'+url.pathname);
-            if(!file.startsWith(path.join(root,'dist')+path.sep))throw Error('Invalid path');
+            const file=path.resolve(installed,'.'+url.pathname);
+            if(!file.startsWith(path.join(installed,'dist')+path.sep))throw Error('Invalid path');
             res.setHeader('Content-Type','text/javascript');res.end(await readFile(file));
         }else{res.statusCode=404;res.end();}
     }catch{res.statusCode=404;res.end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const engine=process.env.VF_BROWSER??'chromium';
 const type={chromium,firefox,webkit}[engine];
-let browser;
-try{
     const launchOptions=engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{};
     browser=await type.launch(launchOptions);
     const page=await browser.newPage({viewport:{width:800,height:800}});
@@ -100,7 +99,14 @@ try{
         assert(result.pixel.slice(0,3).some(v=>v>30));
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
     }
-    await runBenchmarkSmoke({page,browser,engine,root,launchOptions});
+    await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});
     assert.deepEqual(errors,[]);
     console.log(engine+': native 2D, React StrictMode, 3D Canvas, SVG retention and cleanup passed');
-}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true});}
+    return {browser:engine,browserVersion:browser.version(),sdkInputs,scope:'extracted archive; React consumer bundle and native modules',passed:true};
+}finally{
+    try{await browser?.close();}finally{
+        if(server?.listening)await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+        await rm(entry,{force:true});await rm(bundle,{force:true});
+    }
+}
+}

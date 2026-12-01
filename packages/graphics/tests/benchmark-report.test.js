@@ -20,7 +20,7 @@ test('benchmark sample settings and scoped counter summaries validate structure,
     assert.throws(()=>summarizeCounters([...rows,{drawCalls:1,resources:1,other:3}]));
 });
 test('benchmark report retains scope and rejects missing or inconsistent evidence',()=>{
-    const meta={checkoutSha:'a'.repeat(40),distSha256:'b'.repeat(64),browser:'chromium',browserVersion:'test',node:'test',platform:'test',cpu:'test',
+    const meta={checkoutSha:'a'.repeat(40),distSha256:'b'.repeat(64),archiveSha256:'c'.repeat(64),packageTreeSha256:'d'.repeat(64),buildScope:'extracted private archive',browser:'chromium',browserVersion:'test',node:'test',platform:'test',cpu:'test',
         userAgent:'test',workload:'grid-pan-2d-v1',backend:'canvas2d',acceleration:'unknown',warmup:0,samples:2};
     const result={backend:'canvas2d',ms:[0,100000],counters:[{drawCalls:1,resources:0},{drawCalls:2,resources:0}],
         surface:{logicalWidth:320,logicalHeight:240,backingWidth:320,backingHeight:240,requestedDpr:1,devicePixelRatio:1}};
@@ -28,6 +28,8 @@ test('benchmark report retains scope and rejects missing or inconsistent evidenc
     assert.equal(record.metric,'cpu-render-call-wall-ms');assert.equal(record.timing.p99,100000);
     assert.deepEqual(record.samplesMs,result.ms);
     assert.throws(()=>makeReport({...meta,checkoutSha:'unknown'},result));
+    assert.throws(()=>makeReport({...meta,archiveSha256:undefined},result));
+    assert.throws(()=>makeReport({...meta,buildScope:'built dist'},result));
     assert.throws(()=>makeReport({...meta,samples:3},result));
     assert.throws(()=>makeReport(meta,{...result,backend:'svg'}));
     assert.throws(()=>makeReport(meta,{...result,counters:[]}));

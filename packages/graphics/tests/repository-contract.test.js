@@ -49,6 +49,10 @@ test('validation workflow retains scoped read-only, pinned-action and fail-close
     assert.match(workflow,/run: pnpm verify:candidate/);
     assert.match(workflow,/run: node tooling\/verify-boundaries\.mjs/);
     assert.match(workflow,/run: pnpm test:browser/);
+    assert.match(workflow,/pack_sha256: \$\{\{ steps\.pack\.outputs\.pack_sha256 \}\}/);
+    assert.match(workflow,/name: Browser conformance \(\$\{\{ matrix\.browser \}\}\)\r?\n    needs: candidate/);
+    assert.match(workflow,/VF_EXPECTED_PACK_SHA256: \$\{\{ needs\.candidate\.outputs\.pack_sha256 \}\}/);
+    assert.doesNotMatch(workflow,/upload-artifact|download-artifact|actions\/cache/);
     assert.match(workflow,/ci-gate:\s*\r?\n\s*name: ci-gate\s*\r?\n\s*if: always\(\)\s*\r?\n\s*needs: \[candidate, browser, windows-candidate\]/);
     assert.match(workflow,/test "\$CANDIDATE" = success/);
     assert.match(workflow,/test "\$BROWSER" = success/);

@@ -33,6 +33,9 @@ export function summarizeCounters(samples) {
 export function makeReport(meta, result) {
     assert(/^[a-f0-9]{40}$/.test(meta.checkoutSha), 'Exact checkout required');
     assert(/^[a-f0-9]{64}$/.test(meta.distSha256), 'Build digest required');
+    assert(/^[a-f0-9]{64}$/.test(meta.archiveSha256), 'Archive digest required');
+    assert(/^[a-f0-9]{64}$/.test(meta.packageTreeSha256), 'Package tree digest required');
+    assert.equal(meta.buildScope,'extracted private archive','Packed benchmark scope required');
     for (const key of ['browser','browserVersion','node','platform','cpu','userAgent','workload','backend','acceleration']) {
         assert(typeof meta[key] === 'string' && meta[key].length > 0, 'Missing metadata: '+key);
     }
