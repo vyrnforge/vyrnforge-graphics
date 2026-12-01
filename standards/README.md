@@ -35,4 +35,4 @@ This convention governs M2 engineering work; it does not grant approval to exist
 
 ## M3 implementation evidence
 
-The M2 traceability matrix is the dated baseline, not a live claim about later executions. See [M3 portability](M3-portability.md), [artifact qualification and retention design](M3-artifact-qualification.md), [supply-chain and reproducibility audit](M3-supply-chain.md) and [M3 issue #9](https://github.com/vyrnforge/vyrnforge-graphics/issues/9) for subsequent evidence and remaining gaps.
+The M2 traceability matrix is the dated baseline, not a live claim about later executions. See [M3 portability](M3-portability.md), [artifact qualification and retention design](M3-artifact-qualification.md), [supply-chain and reproducibility audit](M3-supply-chain.md), [expanded benchmark methodology](M3-benchmark-methodology.md) and [M3 issue #9](https://github.com/vyrnforge/vyrnforge-graphics/issues/9) for subsequent evidence and remaining gaps.
