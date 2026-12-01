@@ -1,0 +1,2 @@
+# Graphics standards
+VG-01 through VG-03 are condensed repository transcriptions of agreed discussion drafts; the full conversation drafts remain the source for detailed clauses until reconciled. VG-08, VG-09 and VG-11 are initial implementation drafts, not separately approved standards. Missing detailed specifications, performance thresholds, GPU support matrix and deployment policies are deferred, not implicitly approved.
