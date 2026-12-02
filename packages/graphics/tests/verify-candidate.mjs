@@ -50,6 +50,7 @@ if(privateContext){
         reactDomVersion:require('react-dom/package.json').version,schedulerVersion:JSON.parse(await readFile(schedulerPackage,'utf8')).version};
     assert.deepEqual(actualToolchain,privateContext.plan.expected.toolchain,'Private operator toolchain differs from reviewed build');
 }
+assert(!privateContext?.gpuProbe||(engine==='chromium'&&process.env.VF_M6_MATRIX!=='1'&&process.env.VF_M6_REACT18!=='1'),'Private GPU probe requires standalone Chromium');
 const retrieval=privateContext?.mode==='verify'?await readRetainedCandidate(privateContext):null;
 if(!retrieval){
     run(process.execPath, ['build.mjs']);
@@ -156,7 +157,11 @@ console.log('Packed React consumer: passed');
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
     await verifyUnchanged(identity);
-    let browserEvidence=null;
+    let browserEvidence=null,privateGpuObservation=null;
+    if(privateContext?.gpuProbe){
+        const {runPrivateGpuProbe}=await import('./m6-private-gpu-probe.mjs');
+        privateGpuObservation=await runPrivateGpuProbe({context:privateContext,installed,artifact:provenance});
+    }
     if(browserRequested){
         if(process.env.CI==='true')run(process.execPath,[playwrightCli,'install','--with-deps',engine],root);
         const {runBrowserConformance}=await import('./browser-conformance.mjs');
@@ -181,6 +186,10 @@ console.log('Packed React consumer: passed');
             const again=await readRetainedCandidate(privateContext);
             assert.deepEqual(again.bytes,retrieval.bytes);
             assert.deepEqual(again.record,retrieval.record);
+            if(privateGpuObservation){
+                console.log('GRAPHICS_PRIVATE_GPU_PROBE_V1 '+JSON.stringify(privateGpuObservation));
+                assert.equal(privateGpuObservation.result,'passed','Private GPU probe did not pass bounded scene or hardware-candidate diagnostic');
+            }
             console.log('GRAPHICS_PRIVATE_RETRIEVAL_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,manifestSha256:privateContext.plan.retainedManifestSha256,scope:'retrieved consumer verification without SDK rebuild',browser:browserEvidence?.browser??null,productionApproved:false,distributionApproved:false}));
         }else{
             const receipt=await retainPrivateCandidate(privateContext,await readFile(tarball),{...actualSource,...identityFields(),toolchain},packageTree.files);

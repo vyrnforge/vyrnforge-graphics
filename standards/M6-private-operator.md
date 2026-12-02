@@ -42,3 +42,13 @@ Record the actual available devices and exact OS/browser/driver versions before 
 | iOS | Safari | Native and applicable React client; raster/SVG, WebGL2 capability and fallback, touch and actual physical Apple GPU |
 
 Use the existing M6 exact runtime/type point versions as starting fixtures. Product owners still select supported ranges, exact browser/device versions, representative scene and interaction workloads, fidelity, independent repetitions and review criteria. Test unavailable backends as documented degraded behavior rather than claiming WebGL passed. Human keyboard/AT/touch/zoom assessment remains separate. Actual private retained artifact, device inventory and authenticated reviewer receipts are pending.
+
+## Private Chromium GPU diagnostic (bounded probe, not physical qualification)
+
+The default hosted browser suite still requests SwiftShader. The separate private retrieval option uses the same bounded LOD/shadow/post/pixel/cleanup fixture with headed Chromium, requesting disabled software rasterization. Specific device and capture approval are required: add gpuProbeApproved true, deviceId and capturePolicyId (opaque private references) to the private retrieval plan. Use an approved local display session on Linux/macOS and the locked installed Chromium. Run without --browser or M6 matrix flags:
+
+```sh
+node packages/graphics/tests/verify-candidate.mjs --private-mode=verify --private-plan=/absolute/private/retrieval-plan.json --private-gpu-probe
+```
+
+The probe serves only extracted SDK JavaScript on loopback; browser requests outside that origin are blocked. It records actual WebGL2 capability, debug renderer/vendor when exposed, limits, fixture result and terminal cleanup, plus exact retained archive/manifest identity. It reports privately after the normal source/archive read-back checks. Capture stdout/stderr only in the approved private evidence environment, including failures. Software/virtual markers, masked or unavailable renderer, no context, or failed fixture are non-passing; a non-software renderer is only hardware-candidate, never physical-confirmed. Launch flags alone do not prove hardware. Independently verify OS/device/driver and browser GPU diagnostics per M3 device qualification; the probe does not substitute for context-loss, full visual, performance, human or support-matrix evidence. This is a Chromium POSIX pilot, not Windows, Safari, Firefox or mobile qualification. The actual private path remains unexecuted until the approved storage and device are available. Hosted CI exercises the shared scene under its original software launch profile, and synthetic tests cover classifier, oracle and argument rejection.
