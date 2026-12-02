@@ -40,3 +40,5 @@ The M2 traceability matrix is the dated baseline, not a live claim about later e
 M3 engineering reconciliation: [final evidence and downstream handoff](M3-reconciliation.md). M4 starts at the [independent documentation foundation](../docs/README.md).
 
 M4 engineering reconciliation: [documentation evidence, example coverage and manual review](M4-reconciliation.md).
+
+M5 initial engineering assessment: [public behavior, architecture and prioritized lifecycle gaps](M5-initial-assessment.md).
