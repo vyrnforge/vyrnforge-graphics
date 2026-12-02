@@ -1,0 +1,108 @@
+{
+  "schema": "graphics-m6-decision-packet-template-v1",
+  "templateOnly": true,
+  "sourceSha": null,
+  "gitTree": null,
+  "archiveSha256": null,
+  "integrity": null,
+  "packageTreeSha256": null,
+  "distSha256": null,
+  "lockSha256": null,
+  "toolchain": null,
+  "privateRetentionApproval": null,
+  "retainedEvidenceManifestSha256": null,
+  "reviewers": null,
+  "gates": [
+    {
+      "id": "retained-artifact",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "consumer-matrix",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "physical-gpu",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "visual-full",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "representative-performance",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "manual-accessibility",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "standards-migration",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "compatibility-decisions",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "license-commercial",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "production-decision",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    },
+    {
+      "id": "distribution-decision",
+      "status": "unverified",
+      "reviewer": null,
+      "evidenceSha256": null,
+      "decisionRef": null,
+      "limitations": null
+    }
+  ],
+  "productionDecision": null,
+  "distributionDecision": null,
+  "postRelease": null
+}
