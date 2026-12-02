@@ -62,6 +62,7 @@ jobs:
       - run: pnpm test:browser
         env:
           VF_BROWSER: ${{ matrix.browser }}
+          VF_M6_REACT18: '1'
           VF_EXPECTED_PACK_SHA256: ${{ needs.candidate.outputs.pack_sha256 }}
           VF_EXPECTED_DOCS_SHA256: ${{ needs.candidate.outputs.docs_sha256 }}
       - run: git diff --exit-code
