@@ -44,3 +44,5 @@ M4 engineering reconciliation: [documentation evidence, example coverage and man
 M5 initial engineering assessment: [public behavior, architecture and prioritized lifecycle gaps](M5-initial-assessment.md).
 
 M5 lifecycle and acquisition evidence: [viewport rollback and mesh upload fault injection](M5-lifecycle-acquisition.md).
+
+M5 GPU acquisition evidence: [program, texture, render target and context ownership](M5-gpu-rollback.md).
