@@ -278,33 +278,32 @@ class WebGLRenderer extends Renderer {
         const gl = this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
         if (!gl)
             throw new Error('WebGL 2 unavailable');
-        const compile = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-            const e = gl.getShaderInfoLog(s);
-            gl.deleteShader(s);
-            throw new Error(e);
-        } return s; };
-        let vs, fs;
-        const program = this.program = gl.createProgram();
+        const shaders = [];
+        let program;
         try {
-            vs = compile(gl.VERTEX_SHADER, VS);
-            fs = compile(gl.FRAGMENT_SHADER, FS);
-            gl.attachShader(program, vs);
-            gl.attachShader(program, fs);
+            program = gl.createProgram();
+            if (!program) throw new Error('Unable to allocate WebGL program');
+            for (const [type, source] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+                const shader = gl.createShader(type);
+                if (!shader) throw new Error('Unable to allocate WebGL shader');
+                shaders.push(shader);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+                    throw new Error(gl.getShaderInfoLog(shader));
+            }
+            for (const shader of shaders) gl.attachShader(program, shader);
             gl.linkProgram(program);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS))
                 throw new Error(gl.getProgramInfoLog(program));
-        }
-        catch (e) {
-            gl.deleteProgram(program);
+            this.locations = Object.fromEntries(['viewProjection', 'model', 'baseColor', 'selected', 'emissive'].map(k => [k, gl.getUniformLocation(program, k)]));
+            this.program = program;
+        } catch (e) {
+            if (program) try { gl.deleteProgram(program); } catch {}
             throw e;
+        } finally {
+            for (const shader of shaders) try { gl.deleteShader(shader); } catch {}
         }
-        finally {
-            if (vs)
-                gl.deleteShader(vs);
-            if (fs)
-                gl.deleteShader(fs);
-        }
-        this.locations = Object.fromEntries(['viewProjection', 'model', 'baseColor', 'selected', 'emissive'].map(k => [k, gl.getUniformLocation(program, k)]));
         this.cache = new ResourceCache(g => this.upload(g), r => { gl.deleteVertexArray(r.vao); for (const b of r.buffers)
             gl.deleteBuffer(b); });
     }
