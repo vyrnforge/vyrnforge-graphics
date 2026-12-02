@@ -48,3 +48,5 @@ M5 lifecycle and acquisition evidence: [viewport rollback and mesh upload fault 
 M5 GPU acquisition evidence: [program, texture, render target and context ownership](M5-gpu-rollback.md).
 
 M5 resource destruction evidence: [throwing and reentrant teardown](M5-resource-destruction.md).
+
+M5 backing allocation evidence: [hard integer viewport pixel limits](M5-pixel-limits.md).
