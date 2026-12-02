@@ -1,0 +1,66 @@
+[
+  {
+    "title": "01 — Your first scene",
+    "goal": "Mount a static object with a stable scene and camera.",
+    "steps": [
+      "Build or install the authorized private Graphics artifact before importing these entry points. There is no public registry release.",
+      "Create the native scene, camera and mesh in useMemo. React mounts the viewport; the engine draws it.",
+      "Give the host a nonzero height. Start in demand mode for a static view."
+    ],
+    "try": "Load Basic scene in the studio. Change Geometry from Sphere to Box, then open React TSX. The geometry constructor changes in the generated code.",
+    "code": null
+  },
+  {
+    "title": "02 — Geometry and transforms",
+    "goal": "Reuse geometry and manipulate native objects without recreating the viewport.",
+    "steps": [
+      "A Mesh combines geometry, material and a local transform. Geometry can be shared across meshes.",
+      "Change the scene object, then invalidate the viewport when in demand mode. Keep the same scene and camera identities."
+    ],
+    "try": "Add a companion, select it in the scene explorer, change Position X and Scale. Copy the generated scene to reproduce both objects.",
+    "code": "mesh.setPosition(1.6, 0, 0).setScale(.65);\nviewport.invalidate();"
+  },
+  {
+    "title": "03 — Material and texture",
+    "goal": "Configure PBR material values and compare renderer capabilities.",
+    "steps": [
+      "Color channels are normalized from 0 to 1. Roughness controls the surface response; metallic controls metallic contribution.",
+      "Replace the immutable PBRMaterial when changing properties. Reuse procedural texture resources where appropriate.",
+      "The Canvas fallback is approximate; use the actual backend reported by the studio before assessing WebGL effects."
+    ],
+    "try": "Open the Material or Paint inspector section. Load Material study and compare the two objects. Adjust roughness and metallic. Switch to Canvas and observe the difference.",
+    "code": "mesh.material = new PBRMaterial({\n  color: [.28, .65, .9], roughness: .15, metallic: .85,\n});\nviewport.invalidate();"
+  },
+  {
+    "title": "04 — Camera and selection",
+    "goal": "Change the perspective without changing scene geometry.",
+    "steps": [
+      "Camera3D.eye is the camera position; its target defaults to the origin. Orbit by changing eye coordinates around that point.",
+      "The onPick callback returns a canonical mesh hit or null. Provide explicit object-selection controls for keyboard users."
+    ],
+    "try": "Open the Camera inspector section. Change camera distance and elevation, then use Orbit camera. Select an object through the scene explorer and inspect the Events panel.",
+    "code": "<Graphics3D scene={scene} camera={camera}\n  onPick={(hit, viewport) => viewport.select(hit?.mesh ?? null)}\n  style={{ height: 320 }}/>\n"
+  },
+  {
+    "title": "05 — Animation and lifecycle",
+    "goal": "Use the native frame scheduler, not React rerenders for each frame.",
+    "steps": [
+      "Choose continuous mode when motion is explicitly enabled. The update callback receives elapsed seconds.",
+      "The adapter disposes its viewport on unmount. Keep external subscriptions bounded and unsubscribe on teardown.",
+      "The studio starts static; playback time is transient and exported source recreates the configured starting pose."
+    ],
+    "try": "Play and pause rotation. Open Events and compare the recorded actions. Reset studio to restore the starting state.",
+    "code": "<Graphics3D scene={scene} camera={camera}\n  mode={playing ? 'continuous' : 'demand'}\n  update={dt => mesh.setRotation(0, mesh.rotation[1] + dt * .5, 0)}\n  style={{ height: 320 }}/>\n"
+  },
+  {
+    "title": "06 — Lighting and performance",
+    "goal": "Use advanced features conditionally and interpret measured renderer statistics.",
+    "steps": [
+      "AdvancedRenderer.options exposes light power and shadows. Apply them only when the active renderer supports them.",
+      "GeometryLOD chooses a geometry by projected pixel size; canonical geometry remains the picking reference.",
+      "CPU submission time is not GPU execution time or guaranteed FPS. Physical GPU certification is not yet available."
+    ],
+    "try": "Open Lighting for WebGL controls and Camera for distance. Load LOD and distance, switch to WebGL 2 if supported, vary camera distance, and open Performance. Check the actual backend and LOD metrics.",
+    "code": "if (viewport.renderer instanceof AdvancedRenderer) {\n  viewport.renderer.options.lightPower = 1.5;\n  viewport.renderer.options.shadows = true;\n  viewport.invalidate();\n}"
+  }
+]

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "overview",
+    "route": "graphics/",
+    "title": "Graphics",
+    "intro": "A native-first graphics SDK for diagrams, interactive visualizations, games and 3D scenes. Graphics is a private evaluation package, not an approved public UI port.",
+    "sections": [
+      [
+        "Choose a dimension",
+        "Use 2D for paths, sprites, tilemaps and diagram editors. Use 3D for meshes, perspective cameras, material lighting and simulation. Ordinary application controls should remain HTML/UI components."
+      ],
+      [
+        "Shared execution",
+        "The scene and viewport own rendering and frame scheduling. Framework adapters mount the drawing surface and pass commands; they do not reconcile graphical objects every frame."
+      ],
+      [
+        "Installation and maturity",
+        "From the repository root run pnpm install --frozen-lockfile, then node packages/graphics/build.mjs. For an authorized local application, use the packed private artifact from npm pack --ignore-scripts in packages/graphics after building. Do not install a nonexistent public registry release. React is an optional peer. Physical GPU and production accessibility certification are outstanding."
+      ]
+    ]
+  },
+  {
+    "id": "3d",
+    "route": "graphics/3d/",
+    "title": "Graphics 3D",
+    "intro": "Build a scene from reusable meshes, a perspective camera and materials. The advanced WebGL 2 backend supports GPU instancing, shadows, HDR/bloom and opt-in geometry LOD; Canvas is an approximate CPU fallback.",
+    "sections": [
+      [
+        "Scene and geometry",
+        "Create a Scene3D, add Mesh nodes using Geometry.sphere or Geometry.box, and change local transforms using setPosition, setRotation and setScale. Reuse geometry across instances."
+      ],
+      [
+        "Camera and interaction",
+        "Camera3D uses eye and target coordinates and a field of view in radians. Change eye or target, then invalidate. Picking returns the canonical mesh, world point, distance and triangle index. Provide keyboard-accessible selection outside the drawing surface."
+      ],
+      [
+        "Materials, lighting and textures",
+        "PBRMaterial accepts color, metallic, roughness, emission and optional SurfaceTexture. Replace the immutable material when changing properties. WebGL lighting, shadows and post-processing are controlled through AdvancedRenderer.options; check the actual backend before using advanced settings. Canvas does not promise physically equivalent output."
+      ],
+      [
+        "Animation and lifecycle",
+        "Use demand rendering for static models. For continuous animation, mutate the scene inside update(dt, viewport); dt is measured in seconds. Pause when appropriate and respect prefers-reduced-motion. The example starts static and provides explicit rotation controls."
+      ],
+      [
+        "Level of detail and performance",
+        "Assign GeometryLOD thresholds in projected pixels; lower-detail meshes must fit canonical bounds. Selected objects and picking retain canonical geometry. Limit pixel ratio and pixel budget. Stats report CPU submission, triangles and draw operations, not GPU duration or guaranteed FPS."
+      ],
+      [
+        "Backend and limitations",
+        "Auto may choose Canvas on unavailable or recognized software WebGL. Explicit WebGL requests can still fall back; report the actual backend. No WebGPU or physically verified device matrix is available. Avoid relying on visual parity of CPU and GPU effects."
+      ]
+    ]
+  },
+  {
+    "id": "2d",
+    "route": "graphics/2d/",
+    "title": "Graphics 2D",
+    "intro": "Build vector scenes with paths, gradients, text, images, ordered layers and tilemaps. Canvas and SVG use the same scene and picking logic.",
+    "sections": [
+      [
+        "Geometry and ordering",
+        "Compose Node2D groups and Shape2D primitives; PathBuilder2D builds immutable quadratic and cubic paths. Layer2D order applies to siblings. Camera2D controls pan and zoom."
+      ],
+      [
+        "Rendering and selection",
+        "Switch Canvas and SVG using setBackend. SVG retains visible shape subtrees, while Canvas batches opaque tile runs. Pick returns the shape and optional tile coordinates. Curves are sampled; text and sprites use approximate bounds."
+      ],
+      [
+        "Performance and lifecycle",
+        "Use demand rendering and invalidate after edits. SceneIndex2D is an explicit snapshot; refresh after scene changes. Large maps use conservative visible ranges, not full GPU batching. Keep a textual or keyboard-operable equivalent for graphical information."
+      ]
+    ]
+  },
+  {
+    "id": "3d-api",
+    "route": "graphics/3d/api/",
+    "title": "Graphics 3D API",
+    "intro": "Source-backed declarations for the private 3D entry point. Availability is specific to the current candidate.",
+    "sections": []
+  },
+  {
+    "id": "2d-api",
+    "route": "graphics/2d/api/",
+    "title": "Graphics 2D API",
+    "intro": "Source-backed declarations for the private 2D entry point. Availability is specific to the current candidate.",
+    "sections": []
+  }
+]
