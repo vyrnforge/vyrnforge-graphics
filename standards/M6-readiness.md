@@ -53,3 +53,6 @@ Do not pool unlike CPU/browser runners; quantized zero is below timer resolution
 | post-release | not-applicable | release owner | No authorized distribution has occurred |
 
 Current release recommendation: **NO-GO**. Machine baseline is observed; no authorization, retained bytes, manual/device results or release acceptance supplied. See [artifact retention design](M3-artifact-qualification.md), [physical/visual procedure](M3-device-visual-qualification.md), [manual accessibility procedure](M4-reconciliation.md), and [M5 remaining contracts](M5-remaining-contracts.md). Subsequent M6 work adds private receipt/decision packet procedures, broader feasible machine observations and final evidence reconciliation; the public CI remains validation-only. No change to source runtime, public package, license, version, lockfile, workflows or publication authority. This documentation/test-only increment needs no Changeset.
+
+
+Later dated observations: [consumer expansion](M6-consumer-matrix.md), [visual and bounded resource study](M6-visual-churn.md), and [independent hosted repeat observations](M6-repeat-observations.md). The JSON baseline remains a fixed historical M5 receipt; do not reinterpret it as a complete current supported matrix. Production/distribution remain no-go.

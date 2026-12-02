@@ -9,6 +9,8 @@ import {runExtendedBenchmarks} from './browser-extended-benchmark.mjs';
 import {runVisualSmoke} from './browser-visual-smoke.mjs';
 import {runDocsBrowser} from './browser-docs-site.mjs';
 import {runM5RemainingContracts} from './browser-m5-contracts.mjs';
+import {runM6Visual} from './browser-m6-visual.mjs';
+import {runM6Churn} from './browser-m6-churn.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
 
 export async function runBrowserConformance({root,consumer,installed,artifact,engine,docsSite}){
@@ -276,6 +278,8 @@ const type={chromium,firefox,webkit}[engine];
     }
     await runM5RemainingContracts({page,engine,artifact});
     await runVisualSmoke({page,browser,engine,artifact,launchOptions});
+    await runM6Visual({page,browser,engine,artifact});
+    await runM6Churn({page,browser,engine,artifact});
     await runDocsBrowser({browser,engine,site:docsSite,artifact});
     await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});
     await runExtendedBenchmarks({browser,engine,baseUrl:'http://127.0.0.1:'+server.address().port,artifact,launchOptions});

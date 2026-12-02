@@ -25,11 +25,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      # Consumer runtimes are not build toolchains. Restore the pinned workspace Node below.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '20.19.0'
+          package-manager-cache: false
+      - run: echo "VF_M6_NODE20=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22.16.0'
+          package-manager-cache: false
+      - run: echo "VF_M6_NODE22=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
       - uses: ./.github/actions/validation-dependencies
       - name: Record registry advisory audit
         run: node tooling/registry-audit.mjs
       - id: pack
         run: pnpm verify:candidate
+        env:
+          VF_M6_MATRIX: '1'
       - run: node tooling/verify-boundaries.mjs
       - run: git diff --exit-code
   browser:
@@ -49,6 +62,7 @@ jobs:
       - run: pnpm test:browser
         env:
           VF_BROWSER: ${{ matrix.browser }}
+          VF_M6_REACT18: '1'
           VF_EXPECTED_PACK_SHA256: ${{ needs.candidate.outputs.pack_sha256 }}
           VF_EXPECTED_DOCS_SHA256: ${{ needs.candidate.outputs.docs_sha256 }}
       - run: git diff --exit-code
