@@ -31,3 +31,5 @@ Source: vyrnforge/vyrnforge-ui at `e5ff543f4c3242193dd3f2271b957b3fb23fc717`, or
 | packages/graphics/tests/package-contract.test.js | 6b1a0015ba20d0049e88a3edb5e3abf8c74dd41f |
 | packages/graphics/tests/performance2d.test.js | 0925bc78e5610fd093a6a8765f69ed9f2bc5a583 |
 | packages/graphics/tests/react-ssr.test.js | 580d5bce527c3d90ecb9ff143030689ea53124e9 |
+
+Disclosure correction: the studio contract text is preserved but four organizational reference link destinations are omitted in this archive. Its original blob remains in the inventory and original UI commit. The other 26 files retain exact original blobs. Existing disclosure guard is unchanged. The historical archive is not approved active documentation.

@@ -18,7 +18,7 @@ The React guide is playground-first: the actual executable studio is the default
 
 Start with React 3D as the reference. Verify strict compilation, default React browser demo and native opt-in boundaries, generated source configuration, browser interactions, responsiveness, keyboard operation and actual-size visual review. The 3D reference has passed candidate and repository CI at 8b08edac; 2D adopts the same private workspace and developer-tools presentation in this review candidate. Neither visual approval nor canonical adoption is inferred from passing CI. After visual acceptance, align other studio adapters incrementally without replacing their public contracts or verified behavior. Native guides remain available and the seven-package public architecture stays unchanged.
 
-Canonical architecture: [Package Architecture](https://docs.google.com/document/d/1Nv8s6vHnTxEzlqFP8RhEiu1GsB1DiUuAs3FOPhyq-bo/edit), [Testing & Conformance](https://docs.google.com/document/d/1_heW8tGt61-_yx_wYQCq30pefdR3_UQAyu-cEHg4YoM/edit), [Accessibility & Interaction](https://docs.google.com/document/d/1r660FeFPUY4YBuWJ5fW-dTMtgVHbyFYAIAqRQDRo90o/edit), [Visual Design Language](https://docs.google.com/document/d/1r7O3zo2DLl-4NO2j1znEHLWtk_5oB0xJ455QU1HUnLU/edit).
+Canonical architecture: Package Architecture; Testing & Conformance; Accessibility & Interaction; Visual Design Language. Organizational reference destinations intentionally omitted; original source identity recorded in snapshot inventory.
 
 ## Scope of this review
 
