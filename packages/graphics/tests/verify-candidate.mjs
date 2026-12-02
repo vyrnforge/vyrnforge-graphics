@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {buildDocsSite,verifyDocsUnchanged,previewDocsSite} from './local-docs-site.mjs';
 import { resolveNpmCli, resolvePlaywrightCli, runExecutable } from './subprocess.mjs';
 import { createHash } from 'node:crypto';
-import {parsePrivateArgs,loadPrivatePlan,retainPrivateCandidate,readRetainedCandidate} from './m6-private-candidate.mjs';
+import {parsePrivateArgs,loadPrivatePlan,retainPrivateCandidate,readRetainedCandidate,validateArchiveBytes} from './m6-private-candidate.mjs';
 import { sha256, snapshotTree, requireArchiveMatch, checkInventory, verifyUnchanged } from './artifact-identity.mjs';
 import { access, appendFile, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -42,12 +42,20 @@ const sourceIdentity=async()=>({checkoutSha:run('git',['rev-parse','HEAD'],repos
     dirty:!!run('git',['status','--porcelain','--untracked-files=normal'],repository,true).trim()});
 const privateContext=request?await loadPrivatePlan(request,repository,
     JSON.parse(await readFile(path.join(repository,'standards/M6-readiness.json'),'utf8')).baseline,await sourceIdentity()):null;
+if(privateContext){
+    const actualToolchain={node:process.version,npm:npm(['--version'],root,true).trim(),
+        pnpmPin:JSON.parse(await readFile(path.join(repository,'package.json'),'utf8')).packageManager,
+        playwrightVersion:require('@playwright/test/package.json').version,esbuildVersion:require('esbuild/package.json').version,
+        typescriptVersion:require('typescript/package.json').version,reactVersion:require('react/package.json').version,
+        reactDomVersion:require('react-dom/package.json').version,schedulerVersion:JSON.parse(await readFile(schedulerPackage,'utf8')).version};
+    assert.deepEqual(actualToolchain,privateContext.plan.expected.toolchain,'Private operator toolchain differs from reviewed build');
+}
 const retrieval=privateContext?.mode==='verify'?await readRetainedCandidate(privateContext):null;
 if(!retrieval){
-run(process.execPath, ['build.mjs']);
-const tests = (await readdir(path.join(root,'tests'))).filter(p=>p.endsWith('.test.js')).map(p=>'tests/'+p);
-run(process.execPath, ['--test', ...tests]);
-run(process.execPath, [tsc,'--noEmit','-p','tests/tsconfig.json']);
+    run(process.execPath, ['build.mjs']);
+    const tests = (await readdir(path.join(root,'tests'))).filter(p=>p.endsWith('.test.js')).map(p=>'tests/'+p);
+    run(process.execPath, ['--test', ...tests]);
+    run(process.execPath, [tsc,'--noEmit','-p','tests/tsconfig.json']);
 }
 
 const temp = await mkdtemp(path.join(tmpdir(),'vf-graphics-private-'));
@@ -60,6 +68,7 @@ try {
     const tarball = path.join(temp, path.basename(packed.filename));
     await access(tarball);
     const bytes = await readFile(tarball);
+    if(privateContext)validateArchiveBytes(bytes,privateContext.plan.expected);
     const archiveSha256 = sha256(bytes);
     requireArchiveMatch(archiveSha256,process.env.VF_EXPECTED_PACK_SHA256);
     const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
@@ -182,7 +191,7 @@ console.log('Packed React consumer: passed');
     console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,apiReference:docsSite.provenance.apiReference,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));
     console.log('GRAPHICS_PACKAGE_FILES_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,packageTreeSha256:packageTree.sha256,platform:process.platform,files:packageTree.files}));
     if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
-    console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
+    console.log((privateContext?'GRAPHICS_PRIVATE_OPERATOR_CHECK_V1 ':'GRAPHICS_PRIVATE_PACK_V1 ')+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
         ...provenance,sha256:archiveSha256,integrity,bytes:bytes.length,files:packageTree.files.length,
         canonicalMatch:process.env.VF_EXPECTED_PACK_SHA256===undefined?null:true,
         scope:(retrieval?'private retrieval without SDK build/pack':'single local build/pack')+'; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),

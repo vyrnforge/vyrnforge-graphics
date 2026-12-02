@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp,mkdir,writeFile,readFile,chmod,symlink,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,chmod,symlink,rm,stat,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {sha256} from './artifact-identity.mjs';
+import {writeExclusiveBundle} from './private-bundle-storage.mjs';
 import {assertPrivateExecution,parsePrivateArgs,validatePrivatePlan,validateArchiveBytes,validateRetainedManifest,loadPrivatePlan,retainPrivateCandidate,readRetainedCandidate} from './m6-private-candidate.mjs';
 
 const bytes=Buffer.from('synthetic fixture only; not SDK archive');
@@ -39,7 +40,7 @@ test('retained manifest cannot assert release or accept mismatched or unsafe inv
 test('POSIX private path and exclusive-write operations on synthetic bytes, no SDK retention', {skip:process.platform==='win32'},async()=>{
     // Test real filesystem behavior only; deliberately not the private production operator
     // functions when running on CI. Guard remains active for actual retention and retrieval.
-    const dir=await mkdtemp(path.join(tmpdir(),'vf-private-fixture-'));
+    const dir=await realpath(await mkdtemp(path.join(tmpdir(),'vf-private-fixture-')));
     try{
         const store=path.join(dir,'store'),repo=path.join(dir,'repo'),file=path.join(dir,'plan.json');
         await mkdir(store,{mode:0o700});await mkdir(repo,{mode:0o700});
@@ -62,5 +63,22 @@ test('POSIX private path and exclusive-write operations on synthetic bytes, no S
         await assert.rejects(()=>readRetainedCandidate({...verify,plan:{...verify.plan,retainedManifestSha256:'0'.repeat(64)}}));
         await writeFile(path.join(store,expected.archiveSha256,'candidate.tgz'),Buffer.from('tampered'));
         await assert.rejects(()=>readRetainedCandidate(verify));
+    }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('exclusive storage primitive refuses existing directories and preserves synthetic bytes',async()=>{
+    const dir=await mkdtemp(path.join(tmpdir(),'vf-bundle-fixture-'));
+    try{
+        const bundle=path.join(dir,'bundle'),manifest=Buffer.from('synthetic manifest');
+        await writeExclusiveBundle(bundle,bytes,manifest);
+        assert.deepEqual(await readFile(path.join(bundle,'candidate.tgz')),bytes);
+        assert.deepEqual(await readFile(path.join(bundle,'manifest.json')),manifest);
+        await assert.rejects(()=>writeExclusiveBundle(bundle,Buffer.from('wrong'),Buffer.from('wrong')));
+        assert.deepEqual(await readFile(path.join(bundle,'candidate.tgz')),bytes);
+        assert.deepEqual(await readFile(path.join(bundle,'manifest.json')),manifest);
+        const incomplete=path.join(dir,'incomplete');await mkdir(incomplete);
+        await assert.rejects(()=>writeExclusiveBundle(incomplete,bytes,manifest));
+        if(process.platform!=='win32')for(const p of [bundle,path.join(bundle,'candidate.tgz'),path.join(bundle,'manifest.json')])
+            assert.equal((await stat(p)).mode&0o077,0);
     }finally{await rm(dir,{recursive:true,force:true});}
 });

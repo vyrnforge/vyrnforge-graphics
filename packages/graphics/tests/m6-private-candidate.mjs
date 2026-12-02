@@ -1,7 +1,8 @@
 /** Local operator only. Structural/byte checks, not authentication of approval or storage security. */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {lstat,realpath,readFile,mkdir,writeFile} from 'node:fs/promises';
+import {lstat,realpath,readFile} from 'node:fs/promises';
+import {writeExclusiveBundle} from './private-bundle-storage.mjs';
 import path from 'node:path';
 import {sha256} from './artifact-identity.mjs';
 import {checkIdentity} from './qualification-evidence.mjs';
@@ -93,11 +94,8 @@ export async function retainPrivateCandidate(context,bytes,identity,inventory){
         identity,inventory:inventory.map(({path,size,sha256})=>({path,size,sha256}))};
     validateRetainedManifest(record,plan);
     const dir=path.join(plan.store,identity.archiveSha256);
-    // Exclusive digest directory, immutable by this tool. Never overwrite, even incomplete prior writes.
-    await mkdir(dir,{mode:0o700});
     const data=Buffer.from(JSON.stringify(record,null,2)+'\n');
-    await writeFile(path.join(dir,'candidate.tgz'),bytes,{flag:'wx',mode:0o600});
-    await writeFile(path.join(dir,'manifest.json'),data,{flag:'wx',mode:0o600}); // completion marker written last
+    await writeExclusiveBundle(dir,bytes,data);
     const manifestSha256=sha256(data);
     const stored=await readRetainedCandidate({...context,mode:'verify',plan:{...plan,retainedManifestSha256:manifestSha256}});
     assert.deepEqual(stored.bytes,bytes);

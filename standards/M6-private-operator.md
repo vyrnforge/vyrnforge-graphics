@@ -6,7 +6,7 @@
 
 Use a dedicated approved POSIX operator environment (Linux/macOS) and an existing owner-only private directory outside the checkout, with separately reviewed access, encryption, backup, audit and retention/deletion policy. This tool is local filesystem only; it does not provision a vault, authenticate authorizations or guarantee immutable storage/ACLs. Do not attach a public repository runner to physical hardware. No GitHub artifacts, caches, registry, Pages or release assets. The operator verifies the exact reviewed clean main SHA/tree and required CI externally; the plan records that identity and a private authorization reference. Do not commit the filled plan or publish credentials, paths or device identifiers.
 
-Create an owner-only plan JSON outside the checkout with schema graphics-private-candidate-plan-v1, testingOnly true, privateExecutionApproved true, productionApproved false, distributionApproved false, authorizationId/operatorId/storagePolicyId/retentionPolicyId (opaque private references), qualifiedMainRunId (string), store (canonical absolute existing private directory), expected (copy the exact identity fields and toolchain from M6-readiness.json baseline, replacing checkoutSha and gitTree with the reviewed qualified source), retainedManifestSha256 null for retention. Use the baseline archive, tree, dist, lock, SRI, bytes, file count, name, version and private flag unchanged. Verify actual toolchain. No other archive accepted. If SDK bytes change, a separately reviewed canonical baseline update and qualification is required.
+Create an owner-only plan JSON outside the checkout with schema graphics-private-candidate-plan-v1, testingOnly true, privateExecutionApproved true, productionApproved false, distributionApproved false, authorizationId/operatorId/storagePolicyId/retentionPolicyId (opaque private references), qualifiedMainRunId (string), store (canonical absolute existing private directory), expected (copy the exact identity fields and toolchain from M6-readiness.json baseline, replacing checkoutSha and gitTree with the reviewed qualified source), retainedManifestSha256 null for retention. Use the baseline archive, tree, dist, lock, SRI, bytes, file count, name, version and private flag unchanged. Verify actual toolchain before build or extraction. No other archive accepted. If SDK bytes change, a separately reviewed canonical baseline update and qualification is required.
 
 From the reviewed checkout, install pinned frozen toolchain/dependencies per existing procedure. For initial retention use the following command on the approved private machine (not in hosted CI):
 
@@ -26,4 +26,19 @@ No SDK build, unit suite or npm pack on retrieval. Validate exact approved manif
 
 ## Scope and evidence
 
-The default verifier path remains disposable; CI jobs and package/API/dependency/license/version unchanged. Structural and synthetic filesystem tests cover explicit mode, CI rejection, dirty/mismatched plan, wrong digest, release flags, unsafe inventory and insecure/symlink directory. CI only tests preflight/guard on synthetic data, not real private retention; private execution tests can exercise synthetic exclusive writes and tamper detection. No actual retained candidate, authenticated storage or hardware receipt is claimed. Final exact CI evidence goes in #12. Full physical, manual, performance and production gates stay open.
+The default verifier path remains disposable; CI jobs and package/API/dependency/license/version unchanged. Structural and synthetic filesystem tests cover explicit mode, CI rejection, dirty/mismatched plan, wrong digest, release flags, unsafe inventory and insecure/symlink directory. CI only tests preflight/guard and the same exclusive-write filesystem primitive on synthetic data, not real private retention; private execution tests can exercise synthetic exclusive writes and tamper detection. No actual retained candidate, authenticated storage or hardware receipt is claimed. Final exact CI evidence goes in #12. Full physical, manual, performance and production gates stay open.
+
+
+## Initial device planning matrix (accepted for testing scope, not approved product support)
+
+Record the actual available devices and exact OS/browser/driver versions before scheduling execution. Missing device cells stay unverified; no implicit equivalence between Safari and Linux WebKit or between software and physical WebGL.
+
+| Device family | Browser targets | Backend/adapter scope |
+| --- | --- | --- |
+| Windows desktop | Chrome, Edge, Firefox | Native and React 18/19; Canvas2D/SVG/Canvas3D and physical WebGL2 where supported; Intel/AMD/NVIDIA as available |
+| macOS desktop | Safari, Chrome, Firefox | Same; Apple Silicon and other available reviewed physical GPUs |
+| Linux desktop | Chrome/Chromium, Firefox | Same; Intel/AMD/NVIDIA as available |
+| Android | Chrome | Native and applicable React client; raster/SVG, WebGL2 capability and fallback, touch and actual physical mobile GPU |
+| iOS | Safari | Native and applicable React client; raster/SVG, WebGL2 capability and fallback, touch and actual physical Apple GPU |
+
+Use the existing M6 exact runtime/type point versions as starting fixtures. Product owners still select supported ranges, exact browser/device versions, representative scene and interaction workloads, fidelity, independent repetitions and review criteria. Test unavailable backends as documented degraded behavior rather than claiming WebGL passed. Human keyboard/AT/touch/zoom assessment remains separate. Actual private retained artifact, device inventory and authenticated reviewer receipts are pending.
