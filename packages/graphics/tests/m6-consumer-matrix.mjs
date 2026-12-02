@@ -108,6 +108,7 @@ async function prepareLegacy({root,temp,installed,identity,npmCli,env,entries,ts
     await writeFile(path.join(legacy,'consumer.tsx'),entries.map((e,i)=>'import type * as Surface'+i+' from '+JSON.stringify(e)+';').join('\n')+
         '\nexport type Surfaces=['+entries.map((_,i)=>'typeof Surface'+i).join(',')+'];\n'+await readFile(path.join(fixture,'consumer.tsx'),'utf8'));
     await writeFile(path.join(legacy,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false,jsx:'react-jsx'},include:['consumer.tsx']}));
+    assert.equal(runExecutable(process.execPath,[tsc,'--version'],{cwd:legacy,env,capture:true}).trim(),'Version 5.9.3');
     runExecutable(process.execPath,[tsc,'-p','tsconfig.json'],{cwd:legacy,env});
     return {legacy,legacySDK,fixtureLockSha256:sha256(lockBytes),types:{react:'18.3.12',reactDom:'18.3.1',typescript:'5.9.3',strict:true,skipLibCheck:false,paths:entries.length,passed:true}};
 }

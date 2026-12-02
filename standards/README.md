@@ -62,3 +62,5 @@ M6 preparation: [27 requirement handoffs](M6-reconciliation.md), [private releas
 M6 consumer expansion: [exact packed runtime/framework matrix](M6-consumer-matrix.md).
 
 M6 extended observations: [analytic visual and bounded churn](M6-visual-churn.md).
+
+M6 repeat study: [independent hosted run observations](M6-repeat-observations.md).
