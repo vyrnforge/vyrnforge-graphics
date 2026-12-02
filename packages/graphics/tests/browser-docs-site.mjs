@@ -20,15 +20,35 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
         assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Skip to content');
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
-        const routes=['Start here','Native 2D','Native 3D','Optional React','API inventory','Compatibility and evidence','Playground architecture'];
+        const routes=new Map([['Start here','index.html'],['Native 2D','native-2d.html'],['Native 3D','native-3d.html'],
+            ['Optional React','react.html'],['API inventory','api.html'],['Compatibility and evidence','compatibility.html'],['Playground architecture','playground.html']]);
         const nav=()=>page.getByRole('navigation',{name:'Documentation'});
+        const destination=name=>new URL(routes.get(name),server.url).href;
+        async function assertRoute(name){
+            // A click can return before a newly committed WebKit document has parsed its heading.
+            // Wait for the exact destination and full load, not a fixed sleep or a retry of a failed test.
+            await page.waitForURL(destination(name),{waitUntil:'load'});
+            await page.waitForLoadState('load');
+            const heading=page.getByRole('heading',{level:1});
+            await heading.waitFor({state:'visible'});
+            assert.equal(page.url(),destination(name),'Wrong destination: '+name);
+            assert.equal(await heading.count(),1,'Expected exactly one heading: '+name);
+            assert.equal(await nav().locator('[aria-current="page"]').count(),1,'Expected one current link: '+name);
+            assert.equal(await nav().locator('[aria-current="page"]').textContent(),name,'Wrong current link: '+name);
+        }
+        async function navigate(name){
+            const link=nav().getByRole('link',{name,exact:true});
+            assert.equal(await link.getAttribute('href'),routes.get(name),'Wrong navigation href: '+name);
+            if(page.url()!==destination(name)){
+                await Promise.all([page.waitForURL(destination(name),{waitUntil:'load'}),link.click()]);
+            }
+            await assertRoute(name);
+        }
         const layouts=[];
         for(const width of [1024,375]){
             await page.setViewportSize({width,height:768});
-            for(const name of routes){
-                await nav().getByRole('link',{name,exact:true}).click();
-                assert.equal(await page.getByRole('heading',{level:1}).count(),1);
-                assert.equal(await nav().locator('[aria-current="page"]').textContent(),name);
+            for(const name of routes.keys()){
+                await navigate(name);
                 const fit=await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
                 assert(fit,'Horizontal page overflow: '+name+' at '+width);
                 layouts.push({route:name,width,fit});
@@ -37,7 +57,7 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
         const results=[];
         for(const [dimension,name] of [['2d','Native 2D'],['3d','Native 3D']]){
             await page.setViewportSize({width:375,height:768});
-            await nav().getByRole('link',{name,exact:true}).click();
+            await navigate(name);
             const host=page.locator('#demo-host'),status=page.locator('#demo-status'),stats=page.locator('#demo-stats');
             const waitFrame=()=>page.waitForFunction(()=>Number(document.querySelector('#demo-stats')?.dataset.frames)>0);
             const nextFrame=async action=>{const before=Number(await stats.getAttribute('data-frames'));await action();await page.waitForFunction(n=>Number(document.querySelector('#demo-stats')?.dataset.frames)>n,before);};
@@ -95,9 +115,10 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
                     stats:document.getElementById('demo-stats').textContent
                 })),{once:true});
             });
-            await nav().getByRole('link',{name:'Start here',exact:true}).click();
+            await navigate('Start here');
             assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('vf-demo-pagehide'))),{mounted:'false',surfaces:0,stats:'No active renderer'});
-            await page.goBack();
+            await page.goBack({waitUntil:'load'});
+            await assertRoute(name);
             assert.equal(await host.locator('canvas,svg').count(),0);
             assert.equal(await status.getAttribute('data-mounted'),'false');
             results.push({dimension,requested,effective,initialBackend:'canvas',reset:true,picking:true,keyboardMount:true,
