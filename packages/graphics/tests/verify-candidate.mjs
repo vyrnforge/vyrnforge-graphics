@@ -130,6 +130,11 @@ console.log('Packed React consumer: passed');
         const {runBrowserConformance}=await import('./browser-conformance.mjs');
         browserEvidence=await runBrowserConformance({root,consumer,installed,artifact:provenance,engine,docsSite});
     }
+    if(process.env.VF_M6_MATRIX==='1'){
+        assert(browserRequested&&engine==='chromium','M6 matrix requires the installed Chromium candidate lane');
+        const {runM6ConsumerMatrix}=await import('./m6-consumer-matrix.mjs');
+        await runM6ConsumerMatrix({root,temp,consumer,installed,identity,provenance,entries,npmCli});
+    }
     await verifyUnchanged(identity);
     await verifyDocsUnchanged(docsSite);
     console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,apiReference:docsSite.provenance.apiReference,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));

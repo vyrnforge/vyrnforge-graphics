@@ -58,3 +58,5 @@ M5 engineering reconciliation: [50 requirement handoffs and reserved decisions](
 M6 entry: [integrated readiness and exact machine baseline](M6-readiness.md).
 
 M6 preparation: [27 requirement handoffs](M6-reconciliation.md), [private release procedure](M6-release-procedure.md) and [unfilled decision packet](M6-decision-packet.json).
+
+M6 consumer expansion: [exact packed runtime/framework matrix](M6-consumer-matrix.md).
