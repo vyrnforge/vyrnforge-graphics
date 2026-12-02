@@ -7,9 +7,10 @@ import {chromium,firefox,webkit} from '@playwright/test';
 import {runBenchmarkSmoke} from './browser-benchmark.mjs';
 import {runExtendedBenchmarks} from './browser-extended-benchmark.mjs';
 import {runVisualSmoke} from './browser-visual-smoke.mjs';
+import {runDocsBrowser} from './browser-docs-site.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
 
-export async function runBrowserConformance({root,consumer,installed,artifact,engine}){
+export async function runBrowserConformance({root,consumer,installed,artifact,engine,docsSite}){
 const entry=path.join(consumer,'browser-client.tsx'),bundle=path.join(consumer,'browser-client.js');
 let server,browser;
 try{
@@ -103,6 +104,7 @@ const type={chromium,firefox,webkit}[engine];
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
     }
     await runVisualSmoke({page,browser,engine,artifact,launchOptions});
+    await runDocsBrowser({browser,engine,site:docsSite,artifact});
     await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});
     await runExtendedBenchmarks({browser,engine,baseUrl:'http://127.0.0.1:'+server.address().port,artifact,launchOptions});
     assert.deepEqual(errors,[]);
