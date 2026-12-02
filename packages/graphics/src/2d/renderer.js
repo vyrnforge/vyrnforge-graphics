@@ -94,7 +94,7 @@ export class GraphicsViewport2D extends ViewportBase {
             ...options,backend:options?.backend??'auto',label:options?.label??'Interactive 2D visualization',
             capabilities:{canvas2d:true,webgl2:false,software:null,maxTextureSize:0,hdrCandidate:false},
             factories:{canvas:c=>new CanvasRenderer2D(c),svg:s=>new SVGRenderer2D(s)},picker:pick2D
-        });
+        },Math.floor);
     }
     createSurface(backend){return backend==='svg'?this.document.createElementNS('http://www.w3.org/2000/svg','svg'):super.createSurface(backend);}
     createRenderer(backend){const next=super.createRenderer(backend);if(backend==='canvas')next.renderer.images.invalidate=()=>{if(!this.disposed&&this.renderer===next.renderer)this.invalidate();};return next;}

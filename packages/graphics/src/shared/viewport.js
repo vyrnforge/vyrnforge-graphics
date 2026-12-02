@@ -1,6 +1,32 @@
+// Canvas width/height are unsigned-long IDL attributes. Actual device allocation
+// limits can be lower; the viewport does not promise physical allocation success.
+const MAX_CANVAS_AXIS = 0xffffffff;
+function backingDpr(width,height,desired,maxPixels,axisLimit,round) {
+    const budget=Math.floor(maxPixels),limit=Math.min(MAX_CANVAS_AXIS,Math.floor(axisLimit));
+    if(limit<1)throw new RangeError('Backing surface cannot allocate one pixel');
+    const candidate=Math.min(desired,Math.sqrt(maxPixels/(width*height)),limit/Math.max(width,height));
+    const fits=dpr=>{
+        const w=Math.max(1,round(width*dpr)),h=Math.max(1,round(height*dpr));
+        if(w>limit||h>limit)return false;
+        const area=w*h;
+        return Number.isSafeInteger(area)?area<=budget:BigInt(w)*BigInt(h)<=BigInt(budget);
+    };
+    // Preserve the old DPR and integer dimensions whenever they already fit.
+    if(fits(candidate))return candidate;
+    // The integer allocation is monotonic in scalar DPR, even when one axis
+    // is forced to 1. Keep a known-fitting lower bound; no post-resize clamp.
+    let low=0,high=candidate;
+    for(let i=0;i<64;i++){
+        const mid=low+(high-low)/2;
+        if(mid===low||mid===high)break;
+        if(fits(mid))low=mid;else high=mid;
+    }
+    return low;
+}
+
 /** Owns exactly one drawing surface and one active renderer. Scene ownership remains with the caller. */
 export class ViewportBase {
-    constructor(host, options) {
+    constructor(host, options, roundBackingPixels = Math.round) {
         if (!host?.ownerDocument || !options?.scene || !options?.camera) throw new TypeError('Host, scene and camera are required');
         this.host = host;
         this.document = host.ownerDocument;
@@ -11,6 +37,7 @@ export class ViewportBase {
         this.mode = options.mode ?? 'demand';
         this.maxDpr = options.maxDpr ?? 1.5;
         this.maxPixels = options.maxPixels ?? 4_000_000;
+        this.roundBackingPixels = roundBackingPixels;
         if (!['demand','continuous'].includes(this.mode) || !Number.isFinite(this.maxDpr) || this.maxDpr <= 0 || !Number.isFinite(this.maxPixels) || this.maxPixels < 1) throw new RangeError('Invalid viewport settings');
         this.update = options.update;
         this.onError = options.onError;
@@ -201,9 +228,12 @@ export class ViewportBase {
 
     resize() {
         const width = this.host.clientWidth, height = this.host.clientHeight;
-        if (!width || !height) return false;
+        if (!(width > 0 && height > 0)) return false;
         const textureLimit = this.backend === 'webgl' && this.capabilities.maxTextureSize > 0 ? this.capabilities.maxTextureSize : Infinity;
-        const dpr = Math.min(this.maxDpr, this.window.devicePixelRatio || 1, Math.sqrt(this.maxPixels / (width * height)), textureLimit / Math.max(width, height));
+        const deviceDpr=this.window.devicePixelRatio;
+        const desired=Math.min(this.maxDpr,Number.isFinite(deviceDpr)&&deviceDpr>0?deviceDpr:1);
+        // SVG has logical dimensions only; raster limits apply to Canvas/WebGL.
+        const dpr=this.backend==='svg'?1:backingDpr(width,height,desired,this.maxPixels,textureLimit,this.roundBackingPixels);
         if (!this.size || this.size.width !== width || this.size.height !== height || this.size.dpr !== dpr) {
             const renderer = this.renderer;
             renderer.resize(width, height, dpr);
