@@ -309,21 +309,39 @@ class WebGLRenderer extends Renderer {
             gl.deleteBuffer(b); });
     }
     upload(g) {
-        const gl = this.gl, vao = gl.createVertexArray(), buffers = [];
-        gl.bindVertexArray(vao);
-        for (const [i, data] of [g.positions, g.normals, g.colors].entries()) {
+        const gl = this.gl, buffers = [];
+        let vao;
+        const buffer = () => {
             const b = gl.createBuffer();
+            if (!b) throw new Error('Unable to allocate WebGL mesh buffer');
             buffers.push(b);
-            gl.bindBuffer(gl.ARRAY_BUFFER, b);
-            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-            gl.enableVertexAttribArray(i);
-            gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0);
+            return b;
+        };
+        try {
+            vao = gl.createVertexArray();
+            if (!vao) throw new Error('Unable to allocate WebGL mesh vertex array');
+            gl.bindVertexArray(vao);
+            for (const [i, data] of [g.positions, g.normals, g.colors].entries()) {
+                const b = buffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, b);
+                gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+                gl.enableVertexAttribArray(i);
+                gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0);
+            }
+            const e = buffer();
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
+            return { vao, buffers, count: g.indices.length, type: g.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+        } catch (error) {
+            // Only release this attempt's acquired handles. Continue best-effort
+            // rollback if a wrapper's cleanup throws; preserve the acquisition error.
+            const cleanup = action => { try { action(); } catch { /* original error takes precedence */ } };
+            cleanup(() => gl.bindVertexArray(null));
+            cleanup(() => gl.bindBuffer(gl.ARRAY_BUFFER, null));
+            if (vao) cleanup(() => gl.deleteVertexArray(vao));
+            for (const b of buffers) cleanup(() => gl.deleteBuffer(b));
+            throw error;
         }
-        const e = gl.createBuffer();
-        buffers.push(e);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
-        return { vao, buffers, count: g.indices.length, type: g.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
     }
     render(root, camera, selected = null) {
         this.assertActive();

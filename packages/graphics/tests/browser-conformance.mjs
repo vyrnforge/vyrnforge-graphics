@@ -76,6 +76,40 @@ const type={chromium,firefox,webkit}[engine];
     await page.evaluate(()=>window.disposeGraphics());
     await page.waitForFunction(()=>document.getElementById('root').children.length===0);
     assert(await page.evaluate(()=>window.graphicsTest.instances.length>=4&&window.graphicsTest.instances.every(v=>v.disposed)));
+    // Exact packed real-DOM regression: update replacement cannot draw before resize,
+    // and a subscriber's replacement must suppress obsolete notification.
+    await page.evaluate(async()=>{
+        const {GraphicsViewport2D,Scene2D,Shape2D,Camera2D}=await import('/dist/2d/index.js');
+        const host=document.createElement('div');host.style.cssText='width:320px;height:240px';document.body.append(host);
+        const scene=new Scene2D();scene.add(Shape2D.circle('marker',24));
+        const state=window.graphicsLifecycleReceipt={complete:false,updates:0,firstSubscriber:[],secondSubscriber:[],errors:[]};
+        const v=new GraphicsViewport2D(host,{scene,camera:new Camera2D(),backend:'canvas',mode:'continuous',
+            update(_dt,self){if(++state.updates===1){self.setBackend('svg');self.setMode('demand');}},
+            onError:e=>state.errors.push(String(e))});
+        const first=v.surface;let middle;
+        v.subscribe(s=>{
+            state.firstSubscriber.push(s.backend);
+            if(s.backend==='svg'){middle=v.surface;v.setBackend('canvas');}
+        });
+        v.subscribe(s=>{
+            state.secondSubscriber.push(s.backend);
+            if(s.backend==='canvas'){
+                const last=v.surface;state.finalSize=[s.width,s.height];v.dispose();
+                state.disposed=v.disposed;state.detached=[first,middle,last].every(e=>e&&!e.isConnected);
+                state.surfaces=host.querySelectorAll('canvas,svg').length;
+                host.remove();state.complete=true;
+            }
+        });
+    });
+    await page.waitForFunction(()=>window.graphicsLifecycleReceipt?.complete===true);
+    const lifecycle=await page.evaluate(()=>window.graphicsLifecycleReceipt);
+    assert.deepEqual(lifecycle.firstSubscriber,['svg','canvas']);
+    assert.deepEqual(lifecycle.secondSubscriber,['canvas']);
+    assert.equal(lifecycle.updates,1);assert.deepEqual(lifecycle.errors,[]);
+    assert(lifecycle.disposed&&lifecycle.detached&&lifecycle.surfaces===0);
+    assert(lifecycle.finalSize.every(n=>n>0));
+    console.log('GRAPHICS_VIEWPORT_BROWSER_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,
+        packageTreeSha256:artifact.packageTreeSha256,distSha256:artifact.distSha256,browser:engine,...lifecycle}));
     if(engine==='chromium'){
         const result=await page.evaluate(async()=>{
             const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture,GeometryLOD}=await import('/dist/3d/index.js');
