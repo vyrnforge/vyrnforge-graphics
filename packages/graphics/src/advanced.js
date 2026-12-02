@@ -434,7 +434,8 @@ class AdvancedRenderer extends Renderer {
         super.dispose();
         const {gl,targets=[],shadow,meshes,textures,programs=[],white,instance,quad}=this;
         this.targets=[];this.shadow=null;this.programs=[];
-        this.meshes=this.textures=this.white=this.instance=this.quad=null;
+        // Keep emptied cache objects inspectable for existing resource accounting.
+        this.white=this.instance=this.quad=null;
         releaseAll([
             ...targets.map(target=>()=>target.dispose()),
             ()=>shadow?.dispose(),()=>meshes?.dispose(),()=>textures?.dispose(),
