@@ -8,6 +8,7 @@ import {runBenchmarkSmoke} from './browser-benchmark.mjs';
 import {runExtendedBenchmarks} from './browser-extended-benchmark.mjs';
 import {runVisualSmoke} from './browser-visual-smoke.mjs';
 import {runDocsBrowser} from './browser-docs-site.mjs';
+import {runM5RemainingContracts} from './browser-m5-contracts.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
 
 export async function runBrowserConformance({root,consumer,installed,artifact,engine,docsSite}){
@@ -273,6 +274,7 @@ const type={chromium,firefox,webkit}[engine];
         assert(ownership.replacedA.counts.Framebuffer.deleted>ownership.initialA.counts.Framebuffer.deleted);
         assert(ownership.replacedA.counts.Texture.deleted>ownership.initialA.counts.Texture.deleted);
     }
+    await runM5RemainingContracts({page,engine,artifact});
     await runVisualSmoke({page,browser,engine,artifact,launchOptions});
     await runDocsBrowser({browser,engine,site:docsSite,artifact});
     await runBenchmarkSmoke({page,browser,engine,root,launchOptions,artifact});

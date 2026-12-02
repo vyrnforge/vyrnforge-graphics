@@ -50,3 +50,7 @@ M5 GPU acquisition evidence: [program, texture, render target and context owners
 M5 resource destruction evidence: [throwing and reentrant teardown](M5-resource-destruction.md).
 
 M5 backing allocation evidence: [hard integer viewport pixel limits](M5-pixel-limits.md).
+
+M5 remaining contracts: [geometry identity, clipping, adapter rollback and browser recovery](M5-remaining-contracts.md).
+
+M5 engineering reconciliation: [50 requirement handoffs and reserved decisions](M5-reconciliation.md).

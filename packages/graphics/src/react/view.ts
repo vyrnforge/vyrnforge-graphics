@@ -66,17 +66,30 @@ export function createGraphicsView<
                 if (event.target !== viewport.canvas && !(event.target instanceof Node && viewport.canvas.contains(event.target))) return;
                 current.current.onPick?.(viewport.pick(event.clientX, event.clientY), viewport);
             };
-            container.addEventListener('click', click);
+            let cleaned = false;
             const cleanup = () => {
-                container.removeEventListener('click', click);
-                viewport.dispose();
+                if (cleaned) return;
+                cleaned = true;
                 if (instance.current === viewport) {
                     instance.current = null;
                     applied.current = null;
                 }
+                let failed = false, first: unknown;
+                const attempt = (action: () => void) => {
+                    try { action(); }
+                    catch (error) { if (!failed) { failed = true; first = error; } }
+                };
+                attempt(() => container.removeEventListener('click', click));
+                attempt(() => viewport.dispose());
+                if (failed) throw first;
             };
-            try { current.current.onReady?.(viewport); }
-            catch (error) { cleanup(); throw error; }
+            try {
+                container.addEventListener('click', click);
+                current.current.onReady?.(viewport);
+            } catch (error) {
+                try { cleanup(); } catch { /* preserve the mount failure */ }
+                throw error;
+            }
             return cleanup;
         }, [scene, camera, maxDpr, maxPixels, label]);
         effect(() => {
