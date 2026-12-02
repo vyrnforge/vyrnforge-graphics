@@ -144,22 +144,23 @@ const type={chromium,firefox,webkit}[engine];
                 const gl=canvas.getContext('webgl2',{alpha:false,antialias:false});
                 if(!gl)throw new Error('WebGL 2 unavailable');
                 const handles=new Map(),live=new Set(),counts=Object.fromEntries(kinds.map(k=>[k,{created:0,deleted:0}]));
-                let unexpected=0,nullCreates=0;
+                let unexpected=0,nullCreates=0,afterDelete=null;
                 for(const k of kinds){
                     const create=gl['create'+k].bind(gl),destroy=gl['delete'+k].bind(gl);
                     gl['create'+k]=(...args)=>{const h=create(...args);if(h){handles.set(h,k);live.add(h);counts[k].created++;}else nullCreates++;return h;};
-                    gl['delete'+k]=h=>{if(handles.get(h)!==k||!live.delete(h))unexpected++;else counts[k].deleted++;return destroy(h);};
+                    gl['delete'+k]=h=>{if(handles.get(h)!==k||!live.delete(h))unexpected++;else counts[k].deleted++;const result=destroy(h);afterDelete?.(k,h);return result;};
                 }
                 const snapshot=()=>({counts:structuredClone(counts),live:live.size,unexpected,nullCreates});
                 const r=new AdvancedRenderer(canvas);
-                return {r,gl,canvas,handles,live,snapshot};
+                return {r,gl,canvas,handles,live,snapshot,setHook:fn=>{afterDelete=fn;}};
             };
             const a=make(),b=make();
             const scene=new Scene3D('root'),camera=new Camera3D({eye:[0,0,8]});
             scene.add(new Mesh('box',Geometry.box(),new PBRMaterial({texture:SurfaceTexture.procedural(8)})));
             const draw=x=>x.r.render(scene,camera);
-            const finish=x=>{x.r.dispose();x.gl.useProgram(null);x.canvas.remove();return {...x.snapshot(),
+            const terminal=x=>{x.gl.useProgram(null);x.canvas.remove();return {...x.snapshot(),
                 stillObjects:[...x.handles].filter(([h,k])=>x.gl['is'+k](h)).map(([,k])=>k),error:x.gl.getError()};};
+            const finish=x=>{x.r.dispose();return terminal(x);};
             try {
                 for(const x of [a,b]){x.r.resize(96,64);x.r.options.shadowSize=32;draw(x);}
                 const initialA=a.snapshot(),initialB=b.snapshot(),bHandles=[...b.live];
@@ -170,10 +171,34 @@ const type={chromium,firefox,webkit}[engine];
                     [...a.handles].every(([h])=>!b.handles.has(h));
                 const afterA=b.snapshot();const secondDraw=draw(b);const afterDraw=b.snapshot();
                 const terminalB=finish(b);
-                return {initialA,initialB,replacedA,terminalA,afterA,afterDraw,terminalB,isolated,secondDraw};
+                const destruction=[];
+                for(const mode of ['throw-after-delete','reentrant-dispose']){
+                    const x=make();let fired=false,original=false,threw=false,nestedThrew=false;
+                    const injected=new Error('after native delete');
+                    try{
+                        x.r.resize(96,64);x.r.options.shadowSize=32;draw(x);
+                        x.setHook(kind=>{if(kind!=='Framebuffer'||fired)return;fired=true;
+                            if(mode==='throw-after-delete')throw injected;
+                            try{x.r.dispose();}catch{nestedThrew=true;}});
+                        try{x.r.dispose();}catch(e){threw=true;original=e===injected;}
+                        const first=x.snapshot();x.setHook(null);x.r.dispose();
+                        destruction.push({mode,fired,threw,original,nestedThrew,disposed:x.r.disposed,
+                            secondInert:JSON.stringify(first)===JSON.stringify(x.snapshot()),terminal:terminal(x)});
+                    }finally{x.setHook(null);x.r.dispose();x.canvas.remove();}
+                }
+                return {initialA,initialB,replacedA,terminalA,afterA,afterDraw,terminalB,isolated,secondDraw,destruction};
             } finally {a.r.dispose();b.r.dispose();a.canvas.remove();b.canvas.remove();}
         });
-        console.log('GRAPHICS_GPU_WEBGL_OWNERSHIP_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,...ownership}));
+        const {destruction,...ownershipReceipt}=ownership;
+        console.log('GRAPHICS_GPU_WEBGL_OWNERSHIP_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,...ownershipReceipt}));
+        console.log('GRAPHICS_GPU_WEBGL_DESTRUCTION_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,cases:destruction}));
+        for(const c of destruction){
+            assert(c.fired);assert(c.disposed);assert(c.secondInert);assert(!c.nestedThrew);
+            assert.equal(c.threw,c.mode==='throw-after-delete');if(c.threw)assert(c.original);
+            assert.equal(c.terminal.live,0);assert.equal(c.terminal.unexpected,0);assert.equal(c.terminal.nullCreates,0);
+            assert.equal(c.terminal.error,0);assert.deepEqual(c.terminal.stillObjects,[]);
+            for(const counts of Object.values(c.terminal.counts)){assert(counts.created>0);assert.equal(counts.created,counts.deleted);}
+        }
         assert(ownership.isolated);
         assert.deepEqual(ownership.initialB,ownership.afterA);
         assert.deepEqual(ownership.afterA,ownership.afterDraw);

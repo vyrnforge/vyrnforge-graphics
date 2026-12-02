@@ -3,6 +3,7 @@ import { Mat4 } from './core.js';
 import { Renderer, WebGLRenderer, ResourceCache, Camera3D } from './rendering.js';
 import { Frustum, worldBounds, visibleMeshes } from './spatial.js';
 import { InstanceStaging, TextureBudget, projectedDiameter } from './3d/quality.js';
+import { releaseAll } from './shared/release.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 class PBRMaterial {
@@ -200,10 +201,15 @@ class RenderTarget {
             throw e;
         }
     }
-    dispose() { const gl = this.gl; if (this.framebuffer)
-        gl.deleteFramebuffer(this.framebuffer); if (this.texture)
-        gl.deleteTexture(this.texture); if (this.depth)
-        gl.deleteRenderbuffer(this.depth); this.framebuffer = this.texture = this.depth = null; }
+    dispose() {
+        const {gl,framebuffer,texture,depth}=this;
+        this.framebuffer=this.texture=this.depth=null;
+        releaseAll([
+            () => { if(framebuffer)gl.deleteFramebuffer(framebuffer); },
+            () => { if(texture)gl.deleteTexture(texture); },
+            () => { if(depth)gl.deleteRenderbuffer(depth); }
+        ]);
+    }
 }
 function lightMatrix(direction, center, extent) {
     const eye = center.map((v, i) => v + direction[i] * extent * 2);
@@ -236,7 +242,9 @@ class AdvancedRenderer extends Renderer {
             if (!this.instance) throw new Error('Unable to allocate WebGL instance buffer');
             this.quad = gl.createVertexArray();
             if (!this.quad) throw new Error('Unable to allocate WebGL quad vertex array');
-            this.meshes = new ResourceCache(g => WebGLRenderer.prototype.upload.call(this, g), r => { gl.deleteVertexArray(r.vao); r.buffers.forEach(b => gl.deleteBuffer(b)); });
+            this.meshes = new ResourceCache(g => WebGLRenderer.prototype.upload.call(this, g), r => releaseAll([
+                () => gl.deleteVertexArray(r.vao), ...r.buffers.map(b => () => gl.deleteBuffer(b))
+            ]));
             this.textures = new TextureBudget(t => {
                 const x = texture2D(gl, t.width, t.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.pixels);
                 try {
@@ -258,13 +266,23 @@ class AdvancedRenderer extends Renderer {
             throw e;
         }
     }
-    make(v, f, names) { const p = program(this.gl, v, f); this.programs.push(p); return { p, u: uniforms(this.gl, p, names) }; }
-    resize(width, height, dpr = 1) { super.resize(width, height, dpr); this.allocateTargets(); }
+    make(v, f, names) { this.assertActive(); const p = program(this.gl, v, f); this.programs.push(p); return { p, u: uniforms(this.gl, p, names) }; }
+    resize(width, height, dpr = 1) {
+        this.assertActive();
+        if(this.allocatingTargets)throw new Error('Render target allocation in progress');
+        super.resize(width, height, dpr); this.allocateTargets();
+    }
     allocateTargets() {
-        const gl = this.gl, w = this.canvas.width, h = this.canvas.height;
-        this.targets.forEach(t => t.dispose());
-        this.targets = [];
-        const allocate = () => {
+        this.assertActive();
+        if(this.allocatingTargets)throw new Error('Render target allocation in progress');
+        this.allocatingTargets=true;
+        try {
+            const gl = this.gl, w = this.canvas.width, h = this.canvas.height;
+            const previous=this.targets;
+            this.targets=[];
+            releaseAll(previous.map(target=>()=>target.dispose()));
+            this.assertActive();
+            const allocate = () => {
             const next = [];
             try {
                 for (const [x, y, d] of [[w, h, true], [Math.max(1, w >> 1), Math.max(1, h >> 1), false], [Math.max(1, w >> 1), Math.max(1, h >> 1), false]])
@@ -275,12 +293,15 @@ class AdvancedRenderer extends Renderer {
                 throw e;
             }
         };
-        try {
-            this.targets = allocate();
-        } catch (e) {
-            if (!this.hdr) throw e;
-            this.hdr = false;
-            this.targets = allocate();
+            try {
+                this.targets = allocate();
+            } catch (e) {
+                if (this.disposed || !this.hdr) throw e;
+                this.hdr = false;
+                this.targets = allocate();
+            }
+        } finally {
+            this.allocatingTargets=false;
         }
     }
     bind(target) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null); gl.viewport(0, 0, target?.width ?? this.canvas.width, target?.height ?? this.canvas.height); }
@@ -308,13 +329,14 @@ class AdvancedRenderer extends Renderer {
         return calls;
     }
     ensureShadow(){
-        if(!this.options.shadows){this.shadow?.dispose();this.shadow=null;return;}
+        this.assertActive();
+        if(!this.options.shadows){const previous=this.shadow;this.shadow=null;previous?.dispose();return;}
         const requested=this.options.shadowSize;
         if(!Number.isInteger(requested)||requested<1)throw new RangeError('Invalid shadow resolution');
         const size=Math.min(requested,this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE),4096);
         if(this.shadow?.width===size)return;
         const next=new RenderTarget(this.gl,size,size,{shadow:true});
-        this.shadow?.dispose();this.shadow=next;
+        const previous=this.shadow;this.shadow=next;previous?.dispose();
     }
     postPass(input, output, extract, horizontal) { const gl = this.gl, { p, u } = this.blur; this.bind(output); gl.useProgram(p); this.bindTexture(0, input.texture); gl.uniform1i(u.image, 0); gl.uniform2f(u.stepUV, horizontal ? 1.5 / input.width : 0, horizontal ? 0 : 1.5 / input.height); gl.uniform1i(u.extract, +extract); gl.uniform1f(u.threshold, this.hdr ? 1 : .65); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     render(root, camera, selected = null) {
@@ -333,6 +355,7 @@ class AdvancedRenderer extends Renderer {
         const lv = lightMatrix(light, o.shadowCenter, o.shadowExtent), shadowFrustum = new Frustum(lv);
         let drawCalls = 0, shadowCalls = 0, triangles = 0;
         this.ensureShadow();
+        this.assertActive();
         const activeGeometry=new Set(groups.map(g=>g.geometry));
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.BLEND);
@@ -406,11 +429,21 @@ class AdvancedRenderer extends Renderer {
         this.textures.sweep(activeTextures);
         return this.stats = { drawCalls, shadowCalls, postCalls, triangles, resources: this.meshes.size, textureResources: this.textures.size, visible: visible.length, culled: all.length - visible.length, hdr: this.hdr, textureBytes:this.textures.bytes, instanceCapacityBytes:this.instanceCapacity, lodMeshes:visible.filter(n=>geometryFor(n)!==n.geometry).length };
     }
-    dispose() { if (this.disposed)
-        return; const gl = this.gl; this.targets?.forEach(t => t.dispose()); this.shadow?.dispose(); this.meshes?.dispose(); this.textures?.dispose(); this.programs?.forEach(p => gl.deleteProgram(p)); if (this.white)
-        gl.deleteTexture(this.white); if (this.instance)
-        gl.deleteBuffer(this.instance); if (this.quad)
-        gl.deleteVertexArray(this.quad); super.dispose(); }
+    dispose() {
+        if(this.disposed)return;
+        super.dispose();
+        const {gl,targets=[],shadow,meshes,textures,programs=[],white,instance,quad}=this;
+        this.targets=[];this.shadow=null;this.programs=[];
+        this.meshes=this.textures=this.white=this.instance=this.quad=null;
+        releaseAll([
+            ...targets.map(target=>()=>target.dispose()),
+            ()=>shadow?.dispose(),()=>meshes?.dispose(),()=>textures?.dispose(),
+            ...programs.map(p=>()=>gl.deleteProgram(p)),
+            ()=>{if(white)gl.deleteTexture(white);},
+            ()=>{if(instance)gl.deleteBuffer(instance);},
+            ()=>{if(quad)gl.deleteVertexArray(quad);}
+        ]);
+    }
 }
 
 export { PBRMaterial, SurfaceTexture, AdvancedRenderer, RenderTarget, batches, lightMatrix };

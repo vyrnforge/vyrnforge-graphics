@@ -1,3 +1,5 @@
+import { releaseAll } from '../shared/release.js';
+
 /** Explicit opt-in LOD; canonical geometry remains the picking geometry. */
 export class GeometryLOD {
     constructor(levels){
@@ -41,15 +43,29 @@ export function textureBytes3D(texture){
 }
 /** Evict inactive GPU textures by last use; never evict textures used by the current frame. */
 export class TextureBudget {
-    constructor(create,destroy,budget=64*1024*1024){this.create=create;this.destroy=destroy;this.budget=budget;this.entries=new Map();this.bytes=0;}
+    constructor(create,destroy,budget=64*1024*1024){this.create=create;this.destroy=destroy;this.budget=budget;this.entries=new Map();this.bytes=0;this.disposing=false;}
     get(key){
+        if(this.disposing)throw new Error('Texture budget disposing');
         let entry=this.entries.get(key);
         if(!entry){entry={value:this.create(key),bytes:textureBytes3D(key)};this.bytes+=entry.bytes;}
         this.entries.delete(key);this.entries.set(key,entry);return entry.value;
     }
     sweep(active){
-        for(const [key,e] of this.entries){if(this.bytes<=this.budget)break;if(active.has(key))continue;this.destroy(e.value);this.entries.delete(key);this.bytes-=e.bytes;}
+        const victims=[];
+        for(const [key,e] of this.entries){
+            if(this.bytes<=this.budget)break;
+            if(active.has(key))continue;
+            this.entries.delete(key);this.bytes-=e.bytes;victims.push(e.value);
+        }
+        releaseAll(victims.map(value=>()=>this.destroy(value)));
     }
     get size(){return this.entries.size;}
-    dispose(){for(const e of this.entries.values())this.destroy(e.value);this.entries.clear();this.bytes=0;}
+    dispose(){
+        if(this.disposing)return;
+        this.disposing=true;
+        const values=[...this.entries.values()].map(e=>e.value);
+        this.entries.clear();this.bytes=0;
+        try{releaseAll(values.map(value=>()=>this.destroy(value)));}
+        finally{this.disposing=false;}
+    }
 }
