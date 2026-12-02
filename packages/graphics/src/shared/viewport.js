@@ -20,6 +20,9 @@ export class ViewportBase {
         this.picker = options.picker;
         this.listeners = new Set();
         this.frame = null;
+        this.frameToken = null;
+        this.transitioning = false;
+        this.recovering = false;
         this.lastTime = null;
         this.disposed = false;
         this.paused = false;
@@ -27,22 +30,30 @@ export class ViewportBase {
         this.stats = null;
         this.size = null;
         this.onContextLost = event => {
+            if (this.disposed || event.currentTarget !== this.canvas) return;
             event.preventDefault();
             if (this.backend === 'webgl') this.fallback(new Error('WebGL context lost'));
         };
         this.onVisibility = () => {
+            if (this.disposed) return;
             this.lastTime = null;
             if (this.document.hidden) this.cancelFrame();
             else this.invalidate();
         };
-        this.setBackend(options.backend ?? 'auto');
-        this.document.addEventListener('visibilitychange', this.onVisibility);
-        if (this.window.ResizeObserver) {
-            this.observer = new this.window.ResizeObserver(() => { if (!this.disposed) this.invalidate(); });
-            this.observer.observe(host);
+        this.onResize = () => { if (!this.disposed) this.invalidate(); };
+        try {
+            this.setBackend(options.backend ?? 'auto');
+            this.document.addEventListener('visibilitychange', this.onVisibility);
+            if (this.window.ResizeObserver) {
+                this.observer = new this.window.ResizeObserver(() => { if (!this.disposed) this.invalidate(); });
+                this.observer.observe(host);
+            }
+            this.window.addEventListener('resize', this.onResize);
+        } catch (error) {
+            // Roll back all acquired state, retaining the original failure.
+            this.dispose();
+            throw error;
         }
-        this.onResize = () => this.invalidate();
-        this.window.addEventListener('resize', this.onResize);
     }
 
     assertActive() { if (this.disposed) throw new Error('Viewport disposed'); }
@@ -62,39 +73,77 @@ export class ViewportBase {
 
     setBackend(requested) {
         this.assertActive();
+        if (this.transitioning) throw new Error('Backend transition in progress');
         if (requested !== 'auto' && !Object.hasOwn(this.factories, requested)) throw new RangeError('Unknown backend');
         const preferred = requested === 'auto' ? (this.capabilities.webgl2 && this.capabilities.software !== true ? 'webgl' : 'canvas') : requested;
         if (this.backend === preferred) return this.backend;
         let next;
-        try { next = this.createRenderer(preferred); }
-        catch (error) {
-            if (preferred === 'canvas') throw error;
-            this.report(error);
-            next = this.createRenderer('canvas');
+        this.transitioning = true;
+        try {
+            try { next = this.createRenderer(preferred); }
+            catch (error) {
+                if (preferred === 'canvas') throw error;
+                this.report(error);
+                this.assertActive();
+                next = this.createRenderer('canvas');
+            }
+            this.assertActive();
+            // Keep the old renderer usable until the candidate is attached and scheduling succeeds.
+            // Both elements may exist synchronously during attachment; only one is owned as active.
+            next.canvas.addEventListener('webglcontextlost', this.onContextLost);
+            this.host.appendChild(next.canvas);
+            this.assertActive();
+            this.invalidate();
+            this.assertActive();
+            const previous = this.renderer && { canvas: this.canvas, renderer: this.renderer };
+            Object.assign(this, next);
+            next = null; // ownership transferred
+            this.size = null;
+            this.stats = null;
+            // Detach the old surface before invoking a potentially reentrant destructor/error observer.
+            if (previous) this.destroyRenderer(previous);
+            this.assertActive(); // disposal during notification wins
+            return this.backend;
+        } catch (error) {
+            if (next) this.destroyRenderer(next);
+            throw error;
+        } finally {
+            this.transitioning = false;
         }
-        this.releaseRenderer();
-        Object.assign(this, next);
-        this.canvas.addEventListener('webglcontextlost', this.onContextLost);
-        this.host.appendChild(this.canvas);
-        this.size = null;
-        this.stats = null;
-        this.invalidate();
-        return this.backend;
+    }
+
+    cleanup(action) {
+        try { action(); } catch (error) { this.report(error); }
+    }
+
+    destroyRenderer({ canvas, renderer }) {
+        this.cleanup(() => canvas.removeEventListener('webglcontextlost', this.onContextLost));
+        this.cleanup(() => canvas.remove());
+        this.cleanup(() => renderer.dispose());
     }
 
     releaseRenderer() {
         if (!this.renderer) return;
-        this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
-        try { this.renderer.dispose(); }
-        catch (error) { this.report(error); }
-        finally { this.canvas.remove(); this.renderer = null; }
+        const previous = { canvas: this.canvas, renderer: this.renderer };
+        this.renderer = null; // clear ownership before invoking external code
+        this.destroyRenderer(previous);
     }
 
     report(error) { try { this.onError?.(error); } catch { /* observer errors must not break cleanup */ } }
     fallback(error) {
-        this.report(error);
-        try { this.setBackend('canvas'); }
-        catch (failure) { this.report(failure); this.paused = true; this.cancelFrame(); }
+        if (this.disposed || this.recovering) return;
+        const renderer = this.renderer;
+        this.recovering = true;
+        try {
+            this.report(error);
+            // An observer may explicitly replace or dispose the failed renderer.
+            if (this.disposed || this.renderer !== renderer) return;
+            try { this.setBackend('canvas'); }
+            catch (failure) {
+                this.report(failure);
+                if (!this.disposed && this.renderer === renderer) { this.paused = true; this.cancelFrame(); }
+            }
+        } finally { this.recovering = false; }
     }
 
     subscribe(listener) {
@@ -110,13 +159,27 @@ export class ViewportBase {
     }
 
     schedule() {
-        if (this.frame !== null || this.document.hidden || this.disposed) return;
-        this.frame = this.window.requestAnimationFrame(time => this.draw(time));
+        if (this.frameToken !== null || this.document.hidden || this.disposed) return;
+        const token = {};
+        this.frameToken = token;
+        try {
+            this.frame = this.window.requestAnimationFrame(time => {
+                if (this.frameToken !== token) return;
+                this.frameToken = null;
+                this.frame = null;
+                this.draw(time);
+            });
+        } catch (error) {
+            if (this.frameToken === token) { this.frameToken = null; this.frame = null; }
+            throw error;
+        }
     }
 
     cancelFrame() {
-        if (this.frame !== null) this.window.cancelAnimationFrame(this.frame);
+        const frame = this.frame;
+        this.frameToken = null;
         this.frame = null;
+        if (frame !== null) this.window.cancelAnimationFrame(frame);
     }
 
     setMode(mode) {
@@ -142,15 +205,18 @@ export class ViewportBase {
         const textureLimit = this.backend === 'webgl' && this.capabilities.maxTextureSize > 0 ? this.capabilities.maxTextureSize : Infinity;
         const dpr = Math.min(this.maxDpr, this.window.devicePixelRatio || 1, Math.sqrt(this.maxPixels / (width * height)), textureLimit / Math.max(width, height));
         if (!this.size || this.size.width !== width || this.size.height !== height || this.size.dpr !== dpr) {
-            this.renderer.resize(width, height, dpr);
+            const renderer = this.renderer;
+            renderer.resize(width, height, dpr);
+            if (this.disposed || this.renderer !== renderer) return false;
             this.size = { width, height, dpr };
         }
         return true;
     }
 
     draw(time) {
-        this.frame = null;
         if (this.disposed || this.document.hidden) return;
+        const renderer = this.renderer;
+        const current = () => !this.disposed && this.renderer === renderer;
         const animate = this.mode === 'continuous' && !this.paused;
         if (!animate && !this.dirty) return;
         this.dirty = false;
@@ -160,20 +226,33 @@ export class ViewportBase {
             if (!this.resize()) { this.lastTime = null; return; }
             if (animate) {
                 try { this.update?.(dt, this); }
-                catch (error) { this.report(error); this.paused = true; this.cancelFrame(); return; }
+                catch (error) {
+                    this.report(error);
+                    if (current()) { this.paused = true; this.cancelFrame(); }
+                    return;
+                }
             }
-            if (this.disposed) return;
+            // Replacement already requested its own frame; do not render an unresized surface.
+            if (!current()) return;
             const start = this.window.performance.now();
-            const stats = this.renderer.render(this.scene, this.camera, this.selected);
-            this.stats = Object.freeze({ ...stats, backend: this.backend, cpuMs: this.window.performance.now() - start, frameIntervalMs: dt * 1000, width: this.backend === 'svg' ? this.size.width : this.canvas.width, height: this.backend === 'svg' ? this.size.height : this.canvas.height });
-            for (const listener of this.listeners) {
-                try { listener(this.stats); } catch (error) { this.report(error); }
+            const stats = renderer.render(this.scene, this.camera, this.selected);
+            if (!current()) return;
+            const snapshot = this.stats = Object.freeze({ ...stats, backend: this.backend, cpuMs: this.window.performance.now() - start, frameIntervalMs: dt * 1000, width: this.backend === 'svg' ? this.size.width : this.canvas.width, height: this.backend === 'svg' ? this.size.height : this.canvas.height });
+            for (const listener of [...this.listeners]) {
+                if (!current()) return;
+                if (!this.listeners.has(listener)) continue;
+                try { listener(snapshot); } catch (error) { this.report(error); }
             }
         } catch (error) {
+            if (!current()) return;
             if (this.backend === 'webgl' || this.backend === 'svg') this.fallback(error);
-            else { this.report(error); this.paused = true; this.cancelFrame(); }
+            else {
+                this.report(error);
+                if (current()) { this.paused = true; this.cancelFrame(); }
+            }
             return;
         }
+        if (!current()) return;
         if ((this.mode === 'continuous' && !this.paused) || this.dirty) this.schedule();
         else this.lastTime = null;
     }
@@ -189,10 +268,10 @@ export class ViewportBase {
     dispose() {
         if (this.disposed) return;
         this.disposed = true;
-        this.cancelFrame();
-        this.observer?.disconnect();
-        this.window.removeEventListener('resize', this.onResize);
-        this.document.removeEventListener('visibilitychange', this.onVisibility);
+        this.cleanup(() => this.cancelFrame());
+        this.cleanup(() => this.observer?.disconnect());
+        this.cleanup(() => this.window.removeEventListener('resize', this.onResize));
+        this.cleanup(() => this.document.removeEventListener('visibilitychange', this.onVisibility));
         this.listeners.clear();
         this.releaseRenderer();
     }
