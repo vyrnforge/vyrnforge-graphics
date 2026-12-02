@@ -1,6 +1,6 @@
 /** Vyrnforge Graphics 0.4.0 — rendering module. */
 import { Mat4, SceneNode, Material } from './core.js';
-import { releaseAll } from './shared/release.js';
+import { releaseAll } from './3d/release.js';
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

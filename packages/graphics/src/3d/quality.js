@@ -1,4 +1,4 @@
-import { releaseAll } from '../shared/release.js';
+import { releaseAll } from './release.js';
 
 /** Explicit opt-in LOD; canonical geometry remains the picking geometry. */
 export class GeometryLOD {

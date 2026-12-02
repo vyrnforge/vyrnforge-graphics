@@ -3,7 +3,7 @@ import { Mat4 } from './core.js';
 import { Renderer, WebGLRenderer, ResourceCache, Camera3D } from './rendering.js';
 import { Frustum, worldBounds, visibleMeshes } from './spatial.js';
 import { InstanceStaging, TextureBudget, projectedDiameter } from './3d/quality.js';
-import { releaseAll } from './shared/release.js';
+import { releaseAll } from './3d/release.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 class PBRMaterial {
@@ -283,16 +283,16 @@ class AdvancedRenderer extends Renderer {
             releaseAll(previous.map(target=>()=>target.dispose()));
             this.assertActive();
             const allocate = () => {
-            const next = [];
-            try {
-                for (const [x, y, d] of [[w, h, true], [Math.max(1, w >> 1), Math.max(1, h >> 1), false], [Math.max(1, w >> 1), Math.max(1, h >> 1), false]])
-                    next.push(new RenderTarget(gl, x, y, { hdr: this.hdr, depth: d }));
-                return next;
-            } catch (e) {
-                for (const target of next) try { target.dispose(); } catch {}
-                throw e;
-            }
-        };
+                const next = [];
+                try {
+                    for (const [x, y, d] of [[w, h, true], [Math.max(1, w >> 1), Math.max(1, h >> 1), false], [Math.max(1, w >> 1), Math.max(1, h >> 1), false]])
+                        next.push(new RenderTarget(gl, x, y, { hdr: this.hdr, depth: d }));
+                    return next;
+                } catch (e) {
+                    for (const target of next) try { target.dispose(); } catch {}
+                    throw e;
+                }
+            };
             try {
                 this.targets = allocate();
             } catch (e) {

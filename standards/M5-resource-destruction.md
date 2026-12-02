@@ -22,6 +22,10 @@ RenderTarget nulls its three owned handles before individual delete attempts. Ba
 
 No claim of arbitrary reentrancy safety for custom create callbacks, user mutation of undocumented internals, externally managed GL state, physical memory, or context loss/restore. Real GL API test wraps actual Chromium software delete calls to throw AFTER successful deletion or reenter dispose; not a driver failure. The older independent-context normal ownership check remains unchanged in scope.
 
+## Intermediate runtime check
+
+Corrected head `f8fdd1fdd6c028d741a8bebd7b2968093009dd21`, [run 46812302622](https://github.com/vyrnforge/vyrnforge-graphics/actions/runs/46812302622): all 110 tests passed in Linux; the existing package boundary check rejected the new `shared/release.js` input (`Opposite-dimension or adapter SDK input`). Both candidate jobs failed, and no browser evidence was produced. The helper is used only by 3D resources; move it into the existing `3d/` internal boundary rather than modify the gate. Keep original runtime regression assertions unchanged.
+
 ## Qualification
 
 All 13 new tests, 93 deletion cases and 312 earlier acquisition cases must pass unweakened in Linux/Windows; 110 tests per candidate. Before-delete cases require exactly one modeled unfreed handle and every other owned handle deleted; after-delete and nested dispose require zero residual handles, zero unexpected deletes, original first error, terminal state and inert second dispose. Actual browser cases require successful native delete calls balanced, no surviving objects after program unbind, no GL errors, no duplicate/foreign deletes. All existing gates retained. Exact run receipts/hashes recorded in #11 after qualification, not inferred from implementation.
