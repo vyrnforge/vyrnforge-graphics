@@ -14,6 +14,8 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
         const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
         page.on('response',r=>{if(r.status()>=400)failed.push(r.status());});
         await page.goto(server.url);
+        for(const request of ['archive.tgz','docs-source/native-2d.js','node_modules/@vyrnforge/graphics/package.json','site.css?unexpected=1'])
+            assert.equal((await page.request.get(server.url+request)).status(),404,'Unexpected route served');
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Skip to content');
         await page.keyboard.press('Enter');
@@ -45,10 +47,15 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
             assert.equal(await host.locator('canvas').count(),1);assert.equal(await status.getAttribute('data-effective'),'canvas');
             assert.equal(await host.getByRole('img').count(),1);
             await nextFrame(()=>button(dimension==='2d'?'Move circle':'Rotate box').click());
+            if(dimension==='2d'){
+                await nextFrame(()=>host.getByRole('img').click());
+                assert.equal(await page.locator('#demo-selection').textContent(),'No selection','Moved circle must not pick at old center');
+            }
             await nextFrame(()=>button('Reset').click());
-            await nextFrame(()=>button('Select object').click());
+            await nextFrame(async()=>{await button('Select object').focus();await page.keyboard.press('Enter');});
             assert.match(await page.locator('#demo-selection').textContent(),dimension==='2d'?/Selected: marker/:/Selected: box/);
-            await nextFrame(()=>button('Clear selection').click());
+            await nextFrame(async()=>{await button('Clear selection').focus();await page.keyboard.press('Enter');});
+            assert.equal(await page.locator('#demo-selection').textContent(),'No selection');
             await host.getByRole('img').click();
             assert.match(await page.locator('#demo-selection').textContent(),dimension==='2d'?/Selected: marker/:/Selected: box/);
             const first=await host.locator('canvas').elementHandle();
@@ -79,7 +86,17 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
             await button('Unmount').click();assert.equal(await host.locator('canvas,svg').count(),0);
             // Navigate away from an active fixture, then return; no retained surface in the new/restored page.
             await button('Mount').click();await waitFrame();
+            await page.evaluate(()=>{
+                sessionStorage.removeItem('vf-demo-pagehide');
+                // Register after the actual page-owned cleanup listener, observe its resulting DOM state.
+                window.addEventListener('pagehide',()=>sessionStorage.setItem('vf-demo-pagehide',JSON.stringify({
+                    mounted:document.getElementById('demo-status').dataset.mounted,
+                    surfaces:document.querySelectorAll('#demo-host canvas,#demo-host svg').length,
+                    stats:document.getElementById('demo-stats').textContent
+                })),{once:true});
+            });
             await nav().getByRole('link',{name:'Start here',exact:true}).click();
+            assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('vf-demo-pagehide'))),{mounted:'false',surfaces:0,stats:'No active renderer'});
             await page.goBack();
             assert.equal(await host.locator('canvas,svg').count(),0);
             assert.equal(await status.getAttribute('data-mounted'),'false');

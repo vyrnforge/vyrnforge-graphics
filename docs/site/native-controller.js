@@ -11,12 +11,14 @@ export function wireNative({mount,mutate,reset,hit}){
         const v=active.demo.viewport;
         status.dataset.requested=requested;
         status.dataset.effective=v.setBackend(requested);
+        // Auto may keep the current renderer; still refresh status/stats on demand.
+        v.invalidate();
         status.textContent='Mounted — requested '+requested+', effective '+v.backend;
     }
     function dispose(){
         const current=active;active=null;
         try{
-            if(current){current.events.abort();current.unsubscribe();current.demo.dispose();}
+            if(current){try{current.events.abort();}finally{try{current.unsubscribe();}finally{current.demo.dispose();}}}
         }finally{
             status.dataset.mounted='false';delete status.dataset.requested;delete status.dataset.effective;
             status.textContent='Unmounted';stats.textContent='No active renderer';stats.removeAttribute('data-frames');

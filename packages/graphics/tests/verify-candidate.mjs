@@ -115,11 +115,12 @@ console.log('Packed React consumer: passed');
 `);
     run(process.execPath,['react.mjs'],consumer);
     await writeFile(path.join(consumer,'consumer.ts'),entries.map((e,i)=>'import type * as Surface'+i+' from '+JSON.stringify(e)+';').join('\n')+'\nexport type Surfaces=['+entries.map((_,i)=>'typeof Surface'+i).join(',')+'];\n');
-    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts']}));
+    await verifyUnchanged(identity);
+    const docsSite=await buildDocsSite({repository,consumer,installed,artifact:provenance});
+    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts','docs-source/docs-native-2d.ts','docs-source/docs-native-3d.ts']}));
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
     await verifyUnchanged(identity);
-    const docsSite=await buildDocsSite({repository,root,consumer,installed,artifact:provenance});
     let browserEvidence=null;
     if(browserRequested){
         if(process.env.CI==='true')run(process.execPath,[playwrightCli,'install','--with-deps',engine],root);

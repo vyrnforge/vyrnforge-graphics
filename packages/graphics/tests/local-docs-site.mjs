@@ -5,7 +5,7 @@ import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {build} from 'esbuild';
-import {sha256,snapshotTree,requireArchiveMatch} from './artifact-identity.mjs';
+import {sha256,snapshotTree} from './artifact-identity.mjs';
 
 const ids=['start','native-2d','native-3d','react','api','compatibility','playground'];
 const route=id=>id==='start'?'index.html':id+'.html';
@@ -116,7 +116,7 @@ function shell(page,pages,body){
 export function checkSiteInventory(files){
     assert.deepEqual(files.map(f=>f.path).sort(),siteFiles,'Unexpected or missing static output');
 }
-export async function buildDocsSite({repository,root,consumer,installed,artifact}){
+export async function buildDocsSite({repository,consumer,installed,artifact}){
     assert.match(artifact.checkoutSha,/^[a-f0-9]{40}$/);
     const nav=JSON.parse(await readFile(path.join(repository,'docs/navigation.json'),'utf8'));
     assert.deepEqual(nav.pages.map(p=>p.id),ids);
@@ -173,7 +173,11 @@ export async function buildDocsSite({repository,root,consumer,installed,artifact
     }
     const first=await buildOne(out),second=await buildOne(repeat);
     assert.deepEqual(first,second,'Repeated static docs build differs');
-    requireArchiveMatch(first.snapshot.sha256,process.env.VF_EXPECTED_DOCS_SHA256);
+    assert.match(first.snapshot.sha256,/^[a-f0-9]{64}$/);
+    if(process.env.VF_EXPECTED_DOCS_SHA256!==undefined){
+        assert.match(process.env.VF_EXPECTED_DOCS_SHA256,/^[a-f0-9]{64}$/,'Missing canonical static docs digest');
+        assert.equal(first.snapshot.sha256,process.env.VF_EXPECTED_DOCS_SHA256,'Static docs differ from canonical candidate');
+    }
     await rm(repeat,{recursive:true,force:true});
     return {directory:out,sha256:first.snapshot.sha256,files:first.snapshot.files,provenance:first.provenance};
 }
