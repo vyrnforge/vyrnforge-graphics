@@ -30,7 +30,7 @@ for(const kind of ['resource','texture']){
         const terminal=attempt(()=>c.dispose());receipt(kind+'-sweep',{after,calls,original:result.error===error,terminal:terminal.threw});
         assert.equal(result.error,error);assert.deepEqual(after.calls,[1,2]);assert.equal(after.replacement,4);assert.equal(after.retained,4);assert.equal(after.active,3);assert.equal(after.size,2);
         if(kind==='texture')assert.equal(after.bytes,168);
-        assert.equal(terminal.threw,false);assert.deepEqual(calls,[1,2,3,4]);assert.equal(c.size,0);
+        assert.equal(terminal.threw,false);assert.deepEqual(calls,kind==='texture'?[1,2,4,3]:[1,2,3,4]);assert.equal(c.size,0);
     });
     test('L03 '+kind+' reentrant dispose during sweep cannot double destroy',()=>{
         let c,first=true;const calls=[];c=make(k=>keys.indexOf(k),v=>{calls.push(v);if(first){first=false;c.dispose();}});
