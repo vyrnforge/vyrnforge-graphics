@@ -1,6 +1,6 @@
 # Vyrnforge Graphics documentation
 
-Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent entrypoints; React adapters are optional. This is the independent documentation foundation, not a deployed site, complete API reference or production support promise.
+Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent entrypoints; React adapters are optional. This is the independent documentation and local evaluation playground, not a deployed site, complete API reference or production support promise.
 
 ## Start with your task
 
@@ -9,7 +9,7 @@ Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent e
 - [Optional React](react.md): thin host adapters; native owns the drawing surface.
 - [API inventory](api/README.md): all named exports and declaration origins.
 - [Compatibility and evidence](compatibility.md): retained paths, exact tested scopes and gaps.
-- [Playground architecture](playground.md): proposed independent local build, example lifecycle and validation.
+- [Playground architecture](playground.md): independent local build, example lifecycle and validation.
 
 Setup: from repository root, use [.node-version](../.node-version) and the package manager in [package.json](../package.json). Run `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm verify:candidate`. Install selected Playwright engine before `pnpm test:browser`. See [repository README](../README.md). No registry installation or external publication is authorized.
 

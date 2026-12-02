@@ -1,0 +1,16 @@
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.55;--line:#7a8795;--accent:#145b96}
+*{box-sizing:border-box}body{margin:0;background:Canvas;color:CanvasText}
+a{color:LinkText;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #f0a300;outline-offset:3px}
+.skip{position:absolute;left:.75rem;top:-6rem;padding:.5rem;background:Canvas;color:CanvasText;z-index:2}.skip:focus{top:.75rem}
+header,footer{padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
+header strong{font-size:1.2rem}header p,footer p{margin:.25rem 0}
+.layout{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:2rem;max-width:76rem;margin:auto;padding:1.25rem clamp(1rem,4vw,2.5rem)}
+nav ul{list-style:none;margin:0;padding:0}nav a{display:block;padding:.5rem}nav a[aria-current=page]{font-weight:700;border-inline-start:4px solid var(--accent)}
+main{min-width:0;overflow-wrap:anywhere}h1{font-size:clamp(1.6rem,4vw,2.25rem);line-height:1.15;margin-top:0}h2{margin-top:1.5rem}code{font-family:ui-monospace,monospace;font-size:.93em;overflow-wrap:anywhere}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{padding:.5rem;border:1px solid var(--line);text-align:left}
+.demo{border:1px solid var(--line);border-radius:.6rem;padding:1rem;margin-block:1.5rem}
+.demo-controls{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.demo-controls button,.demo-controls select{font:inherit;max-width:100%;padding:.5rem .65rem}
+#demo-host{height:clamp(12rem,45vw,20rem);width:100%;min-width:0;overflow:hidden;border:1px solid var(--line);background:#101923;margin-block:1rem}
+#demo-stats,#demo-error,#demo-selection{display:block;min-height:1.55em}#demo-error{color:CanvasText;font-weight:600}
+footer{border-top:1px solid var(--line);border-bottom:0;font-size:.9rem}
+@media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr);gap:1rem}nav ul{display:flex;flex-wrap:wrap;gap:.25rem}nav a{padding:.45rem}nav a[aria-current=page]{border-inline-start:0;border-bottom:3px solid var(--accent)}}

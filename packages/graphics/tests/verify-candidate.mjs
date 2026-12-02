@@ -1,5 +1,6 @@
 /** Required private candidate verification. No registry publication or artifact upload. */
 import assert from 'node:assert/strict';
+import {buildDocsSite,verifyDocsUnchanged,previewDocsSite} from './local-docs-site.mjs';
 import { resolveNpmCli, resolvePlaywrightCli, runExecutable } from './subprocess.mjs';
 import { createHash } from 'node:crypto';
 import { sha256, snapshotTree, requireArchiveMatch, checkInventory, verifyUnchanged } from './artifact-identity.mjs';
@@ -19,6 +20,8 @@ const run = (cmd, args, cwd = root, capture = false, env = process.env) =>
     runExecutable(cmd,args,{cwd,env,capture});
 const npm = (args,cwd=root,capture=false) => run(process.execPath,[npmCli,...args],cwd,capture);
 const browserRequested=process.env.CI==='true'||process.argv.includes('--browser');
+const docsPreview=process.argv.includes('--docs-preview');
+assert(!docsPreview||(process.env.GITHUB_ACTIONS!=='true'&&process.env.CI!=='true'),'Interactive preview prohibited in CI');
 const engine=process.env.VF_BROWSER??'chromium';
 assert(['chromium','firefox','webkit'].includes(engine),'Unsupported browser');
 const manifest = JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
@@ -112,7 +115,9 @@ console.log('Packed React consumer: passed');
 `);
     run(process.execPath,['react.mjs'],consumer);
     await writeFile(path.join(consumer,'consumer.ts'),entries.map((e,i)=>'import type * as Surface'+i+' from '+JSON.stringify(e)+';').join('\n')+'\nexport type Surfaces=['+entries.map((_,i)=>'typeof Surface'+i).join(',')+'];\n');
-    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts']}));
+    await verifyUnchanged(identity);
+    const docsSite=await buildDocsSite({repository,consumer,installed,artifact:provenance});
+    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts','docs-source/docs-native-2d.ts','docs-source/docs-native-3d.ts']}));
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
     await verifyUnchanged(identity);
@@ -120,9 +125,11 @@ console.log('Packed React consumer: passed');
     if(browserRequested){
         if(process.env.CI==='true')run(process.execPath,[playwrightCli,'install','--with-deps',engine],root);
         const {runBrowserConformance}=await import('./browser-conformance.mjs');
-        browserEvidence=await runBrowserConformance({root,consumer,installed,artifact:provenance,engine});
+        browserEvidence=await runBrowserConformance({root,consumer,installed,artifact:provenance,engine,docsSite});
     }
     await verifyUnchanged(identity);
+    await verifyDocsUnchanged(docsSite);
+    console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));
     console.log('GRAPHICS_PACKAGE_FILES_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,packageTreeSha256:packageTree.sha256,platform:process.platform,files:packageTree.files}));
     if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
@@ -131,7 +138,8 @@ console.log('Packed React consumer: passed');
         scope:'single local build/pack; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),
         browser:browserEvidence?.browser??null,retained:false}));
     // Only non-secret digest metadata crosses jobs, never archive bytes or paths.
-    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\npackage_tree_sha256='+packageTree.sha256+'\ndist_sha256='+dist.sha256+'\n');
+    if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\npackage_tree_sha256='+packageTree.sha256+'\ndist_sha256='+dist.sha256+'\ndocs_sha256='+docsSite.sha256+'\n');
+    if(docsPreview)await previewDocsSite(docsSite);
 } finally {
     await rm(temp,{recursive:true,force:true});
 }
