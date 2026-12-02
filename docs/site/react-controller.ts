@@ -77,7 +77,7 @@ export function wireReact<M,B extends string,V extends View,H>(fixture:Fixture<M
         ready=disposed=frames=picks=updates=0;
         delete status.dataset.lastPickCallback;delete status.dataset.lastUpdateCallback;
         model=fixture.make();root=createRoot(host);setControls(true);
-        try{render();}catch(e){report(e);stop();}
+        try{render();$('demo-unmount').focus();}catch(e){report(e);stop();}
     }
     mountButton.addEventListener('click',start);
     $('demo-unmount').addEventListener('click',()=>{stop();mountButton.focus();});

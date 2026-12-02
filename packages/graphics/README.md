@@ -40,7 +40,7 @@ export function Diagram(){
 }
 ```
 
-From the repository root use the pinned toolchain and `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm build`, `pnpm test` and `pnpm typecheck`. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. Serve this directory using `python -m http.server 8000` and open `/examples/network2d.html`, `/examples/vector2d.html`, `/examples/tilemap.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
+From the repository root use the pinned toolchain and `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm build`, `pnpm test` and `pnpm typecheck`. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. For repository-only historical demos, serve this directory locally using `python -m http.server 8000 --bind 127.0.0.1` and open `/examples/network2d.html`, `/examples/vector2d.html`, `/examples/tilemap.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
 
 See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTION.md), [validation](docs/VALIDATION.md). Angular, Vue, further Elements development, GPU 2D, texture atlases and public distribution are deferred. Existing retained SVG and spatial optimizations are described below. The linked versioned adoption and validation records are historical; current qualification is tracked in the [independent repository](https://github.com/vyrnforge/vyrnforge-graphics/issues/3).
 
@@ -61,4 +61,4 @@ Private evaluation packaging: `pnpm verify:candidate` validates the exact local 
 
 
 ## Documentation portal
-The former UI documentation portal is historical context, not a deployed Graphics site. Native HTML examples can be served from this package directory after building; React TSX examples are integration samples for a React application. The independent documentation/playground is planned, not deployed. See [current candidate evidence](docs/CURRENT-CANDIDATE.md).
+The former UI documentation portal is historical context, not a deployed Graphics site. Native HTML examples can be served from this package directory after building; React TSX examples are integration samples for a React application. The independent repository implements a local-only documentation and four-fixture playground. See the [independent preview guide](https://github.com/vyrnforge/vyrnforge-graphics/blob/main/docs/playground.md) and [dated candidate evidence](docs/CURRENT-CANDIDATE.md). The latter records an earlier qualified revision, not current CI scope. No deployment or external distribution is authorized.

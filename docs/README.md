@@ -1,6 +1,6 @@
 # Vyrnforge Graphics documentation
 
-Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent entrypoints; React adapters are optional. This is the independent documentation and local evaluation playground, not a deployed site, complete API reference or production support promise.
+Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent entrypoints; React adapters are optional. This is the independent documentation and local evaluation playground, not a deployed site, exhaustive behavioral API reference or production support promise.
 
 ## Start with your task
 
@@ -14,4 +14,4 @@ Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent e
 
 Setup: from repository root, use [.node-version](../.node-version) and the package manager in [package.json](../package.json). Run `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm verify:candidate`. Install selected Playwright engine before `pnpm test:browser`. See [repository README](../README.md). No registry installation or external publication is authorized.
 
-The [SDK README](../packages/graphics/README.md) and package docs remain consumer references; historical adoption/validation documents remain historical. This new repo-only surface deliberately does not copy organizational references or depend on the UI portal. See [M3 reconciliation](../standards/M3-reconciliation.md), [VG-10](../standards/VG-10.md) and [M4 issue #10](https://github.com/vyrnforge/vyrnforge-graphics/issues/10).
+See [example coverage and accessibility review](../standards/M4-reconciliation.md) for exact scope and remaining manual checks. The [SDK README](../packages/graphics/README.md) and package docs remain consumer references; historical adoption/validation documents remain historical. This new repo-only surface deliberately does not copy organizational references or depend on the UI portal. See [M3 reconciliation](../standards/M3-reconciliation.md), [VG-10](../standards/VG-10.md) and [M4 issue #10](https://github.com/vyrnforge/vyrnforge-graphics/issues/10).

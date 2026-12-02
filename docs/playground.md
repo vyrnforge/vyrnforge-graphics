@@ -1,6 +1,6 @@
 # Independent playground architecture — local evaluation
 
-No deployment. M4 issue #10. Fixed, reviewed native-first fixtures; optional React 2D/3D have separate development StrictMode bundles and are not bundled into the native pages. No UI portal, arbitrary code execution, remote assets or third-party runtime.
+No deployment. M4 issue #10. Fixed, reviewed native-first fixtures; optional React 2D/3D have separate development StrictMode bundles and are not bundled into the native pages. No UI portal, arbitrary code execution or remote runtime assets. Optional React uses the existing locked React/DOM/scheduler runtime; native does not.
 
 ## Local preview and verification
 
@@ -19,4 +19,4 @@ Native 2D: mount a circle, move, pick/select with pointer or equivalent button, 
 
 CI checks output inventory, source/lock/archive/tree/dist/toolchain provenance, two-build identity, exact site digest across Linux/Windows and all Linux browser lanes, nine routes at desktop and narrow width, mount/mutation/picking/keyboard selection/backend/reset/resize/unmount/remount/actual pagehide cleanup in Chromium, Firefox and WebKit. Browser checks use only exact generated static bytes through an allowlisted loopback server. Record GRAPHICS_DOCS_SITE_V1 and GRAPHICS_DOCS_BROWSER_V1 receipts; no output uploaded. The site digest includes checkout provenance, so PR and squash main builds have distinct site identity even if sources and bundles match. Same checkout/config must reproduce exactly. This is not an externally promoted site, broad accessibility, physical GPU or supported browser range claim.
 
-Optional React fixtures verify StrictMode replay, stable backend/mode/callback prop updates, latest callbacks, scene/camera and label recreation, picking and keyboard alternative, resize, unmount and actual pagehide cleanup. Generated declarations and reviewed viewport/model/React contracts are included; deeper per-member behavioral review, expanded examples and manual accessibility remain. Actual private promotion only if separately authorized. See [M3 artifact plan](../standards/M3-artifact-qualification.md).
+Optional React fixtures verify StrictMode replay, stable backend/mode/callback prop updates, latest callbacks, scene/camera and label recreation, picking and keyboard alternative, resize, unmount and actual pagehide cleanup. Generated declarations and reviewed viewport/model/React contracts are included; See [coverage reconciliation](../standards/M4-reconciliation.md) for historical examples and scoped automated accessibility checks. Deeper per-member behavioral review and manual accessibility remain. Actual private promotion only if separately authorized. See [M3 artifact plan](../standards/M3-artifact-qualification.md).
