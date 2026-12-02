@@ -136,6 +136,55 @@ const type={chromium,firefox,webkit}[engine];
         assert.equal(result.next.shadowCalls,0);assert.equal(result.next.postCalls,1);
         assert(result.pixel.slice(0,3).some(v=>v>30));
         console.log('Software WebGL 2 rendering:',JSON.stringify(result));
+        const ownership=await page.evaluate(async()=>{
+            const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture}=await import('/dist/3d/index.js');
+            const kinds=['Program','Shader','Texture','Framebuffer','Renderbuffer','Buffer','VertexArray'];
+            const make=()=>{
+                const canvas=document.createElement('canvas');document.body.append(canvas);
+                const gl=canvas.getContext('webgl2',{alpha:false,antialias:false});
+                if(!gl)throw new Error('WebGL 2 unavailable');
+                const handles=new Map(),live=new Set(),counts=Object.fromEntries(kinds.map(k=>[k,{created:0,deleted:0}]));
+                let unexpected=0,nullCreates=0;
+                for(const k of kinds){
+                    const create=gl['create'+k].bind(gl),destroy=gl['delete'+k].bind(gl);
+                    gl['create'+k]=(...args)=>{const h=create(...args);if(h){handles.set(h,k);live.add(h);counts[k].created++;}else nullCreates++;return h;};
+                    gl['delete'+k]=h=>{if(handles.get(h)!==k||!live.delete(h))unexpected++;else counts[k].deleted++;return destroy(h);};
+                }
+                const snapshot=()=>({counts:structuredClone(counts),live:live.size,unexpected,nullCreates});
+                const r=new AdvancedRenderer(canvas);
+                return {r,gl,canvas,handles,live,snapshot};
+            };
+            const a=make(),b=make();
+            const scene=new Scene3D('root'),camera=new Camera3D({eye:[0,0,8]});
+            scene.add(new Mesh('box',Geometry.box(),new PBRMaterial({texture:SurfaceTexture.procedural(8)})));
+            const draw=x=>x.r.render(scene,camera);
+            const finish=x=>{x.r.dispose();x.gl.useProgram(null);x.canvas.remove();return {...x.snapshot(),
+                stillObjects:[...x.handles].filter(([h,k])=>x.gl['is'+k](h)).map(([,k])=>k),error:x.gl.getError()};};
+            try {
+                for(const x of [a,b]){x.r.resize(96,64);x.r.options.shadowSize=32;draw(x);}
+                const initialA=a.snapshot(),initialB=b.snapshot(),bHandles=[...b.live];
+                a.r.resize(80,48);a.r.options.shadowSize=64;draw(a);
+                const replacedA=a.snapshot();
+                const terminalA=finish(a);
+                const isolated=bHandles.length===b.live.size&&bHandles.every(h=>b.live.has(h))&&
+                    [...a.handles].every(([h])=>!b.handles.has(h));
+                const afterA=b.snapshot();const secondDraw=draw(b);const afterDraw=b.snapshot();
+                const terminalB=finish(b);
+                return {initialA,initialB,replacedA,terminalA,afterA,afterDraw,terminalB,isolated,secondDraw};
+            } finally {a.r.dispose();b.r.dispose();a.canvas.remove();b.canvas.remove();}
+        });
+        console.log('GRAPHICS_GPU_WEBGL_OWNERSHIP_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,...ownership}));
+        assert(ownership.isolated);
+        assert.deepEqual(ownership.initialB,ownership.afterA);
+        assert.deepEqual(ownership.afterA,ownership.afterDraw);
+        assert(ownership.secondDraw.drawCalls>0);
+        for(const terminal of [ownership.terminalA,ownership.terminalB]){
+            assert.equal(terminal.live,0);assert.equal(terminal.unexpected,0);assert.equal(terminal.nullCreates,0);
+            assert.equal(terminal.error,0);assert.deepEqual(terminal.stillObjects,[]);
+            for(const counts of Object.values(terminal.counts)){assert(counts.created>0);assert.equal(counts.created,counts.deleted);}
+        }
+        assert(ownership.replacedA.counts.Framebuffer.deleted>ownership.initialA.counts.Framebuffer.deleted);
+        assert(ownership.replacedA.counts.Texture.deleted>ownership.initialA.counts.Texture.deleted);
     }
     await runVisualSmoke({page,browser,engine,artifact,launchOptions});
     await runDocsBrowser({browser,engine,site:docsSite,artifact});

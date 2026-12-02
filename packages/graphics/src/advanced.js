@@ -122,9 +122,11 @@ void main(){vec3 x=(texture(scene,uv).rgb+texture(bloom,uv).rgb*bloomStrength)*e
 function program(gl, vs, fs) {
     const shaders = [];
     const p = gl.createProgram();
+    if (!p) throw new Error('Unable to allocate WebGL program');
     try {
         for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
             const s = gl.createShader(type);
+            if (!s) throw new Error('Unable to allocate WebGL shader');
             shaders.push(s);
             gl.shaderSource(s, src);
             gl.compileShader(s);
@@ -138,50 +140,64 @@ function program(gl, vs, fs) {
         return p;
     }
     catch (e) {
-        gl.deleteProgram(p);
+        try { gl.deleteProgram(p); } catch {}
         throw e;
     }
     finally {
-        shaders.forEach(s => gl.deleteShader(s));
+        for (const s of shaders) try { gl.deleteShader(s); } catch {}
     }
 }
 function uniforms(gl, p, names) { return Object.fromEntries(names.split(' ').map(n => [n, gl.getUniformLocation(p, n)])); }
 function texture2D(gl, w, h, internal, format, type, data = null, filter = gl.LINEAR) {
     const t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
-    for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
-        gl.texParameteri(gl.TEXTURE_2D, key, value);
-    return t;
+    if (!t) throw new Error('Unable to allocate WebGL texture');
+    try {
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
+        for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+            gl.texParameteri(gl.TEXTURE_2D, key, value);
+        return t;
+    } catch (e) {
+        try { gl.deleteTexture(t); } catch {}
+        throw e;
+    }
 }
 class RenderTarget {
     constructor(gl, width, height, { hdr = false, depth = false, shadow = false } = {}) {
         this.gl = gl;
         this.width = width;
         this.height = height;
-        this.framebuffer = gl.createFramebuffer();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
-        if (shadow) {
-            this.texture = texture2D(gl, width, height, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null, gl.NEAREST);
-            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.texture, 0);
-            gl.drawBuffers([gl.NONE]);
-            gl.readBuffer(gl.NONE);
-        }
-        else {
-            this.texture = texture2D(gl, width, height, hdr ? gl.RGBA16F : gl.RGBA8, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE);
-            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0);
-            if (depth) {
-                this.depth = gl.createRenderbuffer();
-                gl.bindRenderbuffer(gl.RENDERBUFFER, this.depth);
-                gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
-                gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.depth);
+        try {
+            this.framebuffer = gl.createFramebuffer();
+            if (!this.framebuffer) throw new Error('Unable to allocate WebGL framebuffer');
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
+            if (shadow) {
+                this.texture = texture2D(gl, width, height, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null, gl.NEAREST);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.texture, 0);
+                gl.drawBuffers([gl.NONE]);
+                gl.readBuffer(gl.NONE);
             }
-        }
-        const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        if (!ok) {
-            this.dispose();
-            throw new Error('Incomplete framebuffer');
+            else {
+                this.texture = texture2D(gl, width, height, hdr ? gl.RGBA16F : gl.RGBA8, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0);
+                if (depth) {
+                    this.depth = gl.createRenderbuffer();
+                    if (!this.depth) throw new Error('Unable to allocate WebGL renderbuffer');
+                    gl.bindRenderbuffer(gl.RENDERBUFFER, this.depth);
+                    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
+                    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.depth);
+                }
+            }
+            const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            if (!ok) throw new Error('Incomplete framebuffer');
+        } catch (e) {
+            try { gl.bindFramebuffer(gl.FRAMEBUFFER, null); } catch {}
+            if (this.framebuffer) try { gl.deleteFramebuffer(this.framebuffer); } catch {}
+            if (this.texture) try { gl.deleteTexture(this.texture); } catch {}
+            if (this.depth) try { gl.deleteRenderbuffer(this.depth); } catch {}
+            this.framebuffer = this.texture = this.depth = null;
+            throw e;
         }
     }
     dispose() { const gl = this.gl; if (this.framebuffer)
@@ -217,14 +233,28 @@ class AdvancedRenderer extends Renderer {
             this.blur = this.make(QUAD, BLUR, 'image stepUV extract threshold');
             this.composite = this.make(QUAD, COMPOSITE, 'scene bloom exposure bloomStrength');
             this.instance = gl.createBuffer();
+            if (!this.instance) throw new Error('Unable to allocate WebGL instance buffer');
             this.quad = gl.createVertexArray();
+            if (!this.quad) throw new Error('Unable to allocate WebGL quad vertex array');
             this.meshes = new ResourceCache(g => WebGLRenderer.prototype.upload.call(this, g), r => { gl.deleteVertexArray(r.vao); r.buffers.forEach(b => gl.deleteBuffer(b)); });
-            this.textures = new TextureBudget(t => { const x = texture2D(gl, t.width, t.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.pixels); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return x; }, t => gl.deleteTexture(t));
+            this.textures = new TextureBudget(t => {
+                const x = texture2D(gl, t.width, t.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.pixels);
+                try {
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+                    gl.generateMipmap(gl.TEXTURE_2D);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                    return x;
+                } catch (e) {
+                    try { gl.deleteTexture(x); } catch {}
+                    throw e;
+                }
+            }, t => gl.deleteTexture(t));
             this.white = texture2D(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
             this.shadow = null;
         }
         catch (e) {
-            this.dispose();
+            try { this.dispose(); } catch {}
             throw e;
         }
     }
@@ -234,18 +264,23 @@ class AdvancedRenderer extends Renderer {
         const gl = this.gl, w = this.canvas.width, h = this.canvas.height;
         this.targets.forEach(t => t.dispose());
         this.targets = [];
-        const allocate = () => { for (const [x, y, d] of [[w, h, true], [Math.max(1, w >> 1), Math.max(1, h >> 1), false], [Math.max(1, w >> 1), Math.max(1, h >> 1), false]])
-            this.targets.push(new RenderTarget(gl, x, y, { hdr: this.hdr, depth: d })); };
-        try {
-            allocate();
-        }
-        catch (e) {
-            this.targets.forEach(t => t.dispose());
-            this.targets = [];
-            if (!this.hdr)
+        const allocate = () => {
+            const next = [];
+            try {
+                for (const [x, y, d] of [[w, h, true], [Math.max(1, w >> 1), Math.max(1, h >> 1), false], [Math.max(1, w >> 1), Math.max(1, h >> 1), false]])
+                    next.push(new RenderTarget(gl, x, y, { hdr: this.hdr, depth: d }));
+                return next;
+            } catch (e) {
+                for (const target of next) try { target.dispose(); } catch {}
                 throw e;
+            }
+        };
+        try {
+            this.targets = allocate();
+        } catch (e) {
+            if (!this.hdr) throw e;
             this.hdr = false;
-            allocate();
+            this.targets = allocate();
         }
     }
     bind(target) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null); gl.viewport(0, 0, target?.width ?? this.canvas.width, target?.height ?? this.canvas.height); }
