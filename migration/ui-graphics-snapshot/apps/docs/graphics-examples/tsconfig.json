@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "strict": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": false,
+    "paths": {
+      "@vyrnforge/graphics/2d": [
+        "../../../packages/graphics/dist/2d/index.d.ts"
+      ],
+      "@vyrnforge/graphics/3d": [
+        "../../../packages/graphics/dist/3d/index.d.ts"
+      ],
+      "@vyrnforge/graphics/react/2d": [
+        "../../../packages/graphics/dist/react/2d.d.ts"
+      ],
+      "@vyrnforge/graphics/react/3d": [
+        "../../../packages/graphics/dist/react/3d.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "react-*.tsx"
+  ]
+}
