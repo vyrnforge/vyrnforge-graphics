@@ -1,0 +1,1150 @@
+{
+  "schema": "graphics-m6-readiness-v1",
+  "asOf": "2026-12-02",
+  "baseline": {
+    "checkoutSha": "7fa892b284e9ddd37dde7d90fde3798fbb0adad9",
+    "archiveSha256": "f42672fb0b6cf29d08dd0d8e650e48abd7bb2b41bb411c463e8d62fd226d457d",
+    "packageTreeSha256": "cf4bc1f89bcd7433bc3e436f44570258faf894f065e2a0965993d8eb828ad98f",
+    "distSha256": "dabbf84813f942bffee73e3d089eda739eba6139651396e61cba2449a7221c1f",
+    "lockSha256": "880d9a117773572ae2e3f80f2c835f13259b8f202e234b1bc4bf5ae3d4303075",
+    "integrity": "sha512-V/iKEoLHvhxEaUCakHjQ28wBjfg0tWss1YB5Ji+wGUojvba8if05NSH0/hLF5n2kZEHCgGyKTtONdlPG1jd8vA==",
+    "bytes": 58316,
+    "files": 50,
+    "name": "@vyrnforge/graphics",
+    "version": "0.10.0-rc.2",
+    "private": true,
+    "retained": false,
+    "runId": "46817343140",
+    "runAttempt": 1,
+    "event": "push",
+    "gitTree": "1756fda2c6abec640f60b8a91dda37d2b5310d6d",
+    "siteSha256": "36f1c30bc24099676c96a608111b60e658dd74150ad1ee1b46ea3c97f3ffd820",
+    "siteSourceSha256": "2cad66b5b1a7c61cd638c9e6393fb1a85b8c5752a7f2cd8c219fea96d93a004a",
+    "siteFiles": 19,
+    "toolchain": {
+      "node": "v24.18.0",
+      "npm": "11.16.0",
+      "pnpmPin": "pnpm@12.16.1",
+      "playwrightVersion": "1.65.1",
+      "esbuildVersion": "0.28.2",
+      "typescriptVersion": "5.9.3",
+      "reactVersion": "19.3.1",
+      "reactDomVersion": "19.3.1",
+      "schedulerVersion": "0.28.0"
+    },
+    "requiredJobs": 5,
+    "successfulJobs": 5,
+    "artifactUploads": 0
+  },
+  "observations": [
+    {
+      "jobId": "143242186645",
+      "platform": "linux",
+      "arch": "x64",
+      "browser": "chromium",
+      "browserVersion": "159.0.8154.6",
+      "acceleration": "software SwiftShader for WebGL2; raster acceleration unknown",
+      "status": "observed",
+      "tests": 127,
+      "archiveSha256": "f42672fb0b6cf29d08dd0d8e650e48abd7bb2b41bb411c463e8d62fd226d457d",
+      "packageTreeSha256": "cf4bc1f89bcd7433bc3e436f44570258faf894f065e2a0965993d8eb828ad98f",
+      "distSha256": "dabbf84813f942bffee73e3d089eda739eba6139651396e61cba2449a7221c1f",
+      "siteSha256": "36f1c30bc24099676c96a608111b60e658dd74150ad1ee1b46ea3c97f3ffd820",
+      "retained": false,
+      "scope": "packed native/React, Canvas2D/SVG/Canvas3D, lifecycle, image churn, sizing, scoped visual and automated accessibility; software WebGL2 acquisition/deletion, context retry, buffer and GPU churn"
+    },
+    {
+      "jobId": "143242186691",
+      "platform": "win32",
+      "arch": "x64",
+      "browser": null,
+      "browserVersion": null,
+      "acceleration": "not applicable",
+      "status": "observed",
+      "tests": 127,
+      "archiveSha256": "f42672fb0b6cf29d08dd0d8e650e48abd7bb2b41bb411c463e8d62fd226d457d",
+      "packageTreeSha256": "cf4bc1f89bcd7433bc3e436f44570258faf894f065e2a0965993d8eb828ad98f",
+      "distSha256": "dabbf84813f942bffee73e3d089eda739eba6139651396e61cba2449a7221c1f",
+      "siteSha256": "36f1c30bc24099676c96a608111b60e658dd74150ad1ee1b46ea3c97f3ffd820",
+      "retained": false,
+      "scope": "packed Node native/React runtime, SSR and strict types; no browser"
+    },
+    {
+      "jobId": "143242717620",
+      "platform": "linux",
+      "arch": "x64",
+      "browser": "firefox",
+      "browserVersion": "159.0",
+      "acceleration": "raster acceleration unknown",
+      "status": "observed",
+      "tests": 127,
+      "archiveSha256": "f42672fb0b6cf29d08dd0d8e650e48abd7bb2b41bb411c463e8d62fd226d457d",
+      "packageTreeSha256": "cf4bc1f89bcd7433bc3e436f44570258faf894f065e2a0965993d8eb828ad98f",
+      "distSha256": "dabbf84813f942bffee73e3d089eda739eba6139651396e61cba2449a7221c1f",
+      "siteSha256": "36f1c30bc24099676c96a608111b60e658dd74150ad1ee1b46ea3c97f3ffd820",
+      "retained": false,
+      "scope": "packed native/React, Canvas2D/SVG/Canvas3D, lifecycle, image churn, sizing, scoped visual and automated accessibility"
+    },
+    {
+      "jobId": "143242717661",
+      "platform": "linux",
+      "arch": "x64",
+      "browser": "webkit",
+      "browserVersion": "27.2",
+      "acceleration": "raster acceleration unknown",
+      "status": "observed",
+      "tests": 127,
+      "archiveSha256": "f42672fb0b6cf29d08dd0d8e650e48abd7bb2b41bb411c463e8d62fd226d457d",
+      "packageTreeSha256": "cf4bc1f89bcd7433bc3e436f44570258faf894f065e2a0965993d8eb828ad98f",
+      "distSha256": "dabbf84813f942bffee73e3d089eda739eba6139651396e61cba2449a7221c1f",
+      "siteSha256": "36f1c30bc24099676c96a608111b60e658dd74150ad1ee1b46ea3c97f3ffd820",
+      "retained": false,
+      "scope": "packed native/React, Canvas2D/SVG/Canvas3D, lifecycle, image churn, sizing, scoped visual and automated accessibility"
+    }
+  ],
+  "measurements": [
+    {
+      "jobId": "143242186645",
+      "kind": "render",
+      "browser": "chromium",
+      "workload": "grid-pan-2d-v1",
+      "backend": "canvas2d",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samples": 20,
+      "p50": 4,
+      "p95": 6.899999999994179,
+      "p99": 8
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "render",
+      "browser": "chromium",
+      "workload": "grid-pan-2d-v1",
+      "backend": "svg",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samples": 20,
+      "p50": 3.8999999999941792,
+      "p95": 4.2999999999883585,
+      "p99": 4.600000000005821
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "render",
+      "browser": "chromium",
+      "workload": "sphere-rotate-3d-v1",
+      "backend": "canvas3d",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samples": 20,
+      "p50": 0.39999999999417923,
+      "p95": 1.2000000000116415,
+      "p99": 1.5
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "render",
+      "browser": "chromium",
+      "workload": "sphere-rotate-3d-v1",
+      "backend": "webgl2",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samples": 20,
+      "p50": 0.09999999997671694,
+      "p95": 0.10000000000582077,
+      "p99": 1.3000000000174623
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 64,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            0.20000000001164153,
+            0.10000000000582077,
+            0.20000000001164153
+          ],
+          "minP50": 0.10000000000582077,
+          "maxP50": 0.20000000001164153
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            0.3000000000174623,
+            0.10000000000582077,
+            0.10000000000582077
+          ],
+          "minP50": 0.10000000000582077,
+          "maxP50": 0.3000000000174623
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            0.1999999999825377,
+            0.20000000001164153,
+            0.29999999998835847
+          ],
+          "minP50": 0.1999999999825377,
+          "maxP50": 0.29999999998835847
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0.09999999997671694,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0.09999999997671694
+        }
+      }
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 256,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            0.7000000000116415,
+            0.39999999999417923,
+            0.39999999999417923
+          ],
+          "minP50": 0.39999999999417923,
+          "maxP50": 0.7000000000116415
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            1.1999999999825377,
+            0.6000000000058208,
+            0.6000000000058208
+          ],
+          "minP50": 0.6000000000058208,
+          "maxP50": 1.1999999999825377
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            0.6999999999825377,
+            0.39999999999417923,
+            0.39999999999417923
+          ],
+          "minP50": 0.39999999999417923,
+          "maxP50": 0.6999999999825377
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 1024,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "minP50": 1.5,
+          "maxP50": 1.5
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            2.2000000000116415,
+            2.1000000000058208,
+            2.1000000000058208
+          ],
+          "minP50": 2.1000000000058208,
+          "maxP50": 2.2000000000116415
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            1.6000000000058208,
+            1.5,
+            1.5
+          ],
+          "minP50": 1.5,
+          "maxP50": 1.6000000000058208
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "shape-churn-2d-v1",
+      "backend": "canvas2d",
+      "scale": 24,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0.10000000000582077,
+            0.1999999999825377,
+            0.10000000000582077
+          ],
+          "minP50": 0.10000000000582077,
+          "maxP50": 0.1999999999825377
+        }
+      }
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "shape-churn-2d-v1",
+      "backend": "svg",
+      "scale": 24,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0.1999999999825377,
+            0.29999999998835847,
+            0.1999999999825377
+          ],
+          "minP50": 0.1999999999825377,
+          "maxP50": 0.29999999998835847
+        }
+      }
+    },
+    {
+      "jobId": "143242186645",
+      "kind": "extended",
+      "browser": "chromium",
+      "workload": "mesh-texture-churn-3d-v1",
+      "backend": "webgl2",
+      "scale": 2,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0.1999999999825377,
+            0.10000000000582077,
+            0.1999999999825377
+          ],
+          "minP50": 0.10000000000582077,
+          "maxP50": 0.1999999999825377
+        },
+        "render": {
+          "p50BySession": [
+            0.20000000001164153,
+            0.20000000001164153,
+            0.29999999998835847
+          ],
+          "minP50": 0.20000000001164153,
+          "maxP50": 0.29999999998835847
+        }
+      }
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "render",
+      "browser": "firefox",
+      "workload": "grid-pan-2d-v1",
+      "backend": "canvas2d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samples": 20,
+      "p50": 3,
+      "p95": 6,
+      "p99": 7
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "render",
+      "browser": "firefox",
+      "workload": "grid-pan-2d-v1",
+      "backend": "svg",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samples": 20,
+      "p50": 3,
+      "p95": 6,
+      "p99": 7
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "render",
+      "browser": "firefox",
+      "workload": "sphere-rotate-3d-v1",
+      "backend": "canvas3d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samples": 20,
+      "p50": 1,
+      "p95": 2,
+      "p99": 3
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "extended",
+      "browser": "firefox",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 64,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "extended",
+      "browser": "firefox",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 256,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "extended",
+      "browser": "firefox",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 1024,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            2,
+            2,
+            2
+          ],
+          "minP50": 2,
+          "maxP50": 2
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "extended",
+      "browser": "firefox",
+      "workload": "shape-churn-2d-v1",
+      "backend": "canvas2d",
+      "scale": 24,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717620",
+      "kind": "extended",
+      "browser": "firefox",
+      "workload": "shape-churn-2d-v1",
+      "backend": "svg",
+      "scale": 24,
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "render",
+      "browser": "webkit",
+      "workload": "grid-pan-2d-v1",
+      "backend": "canvas2d",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samples": 20,
+      "p50": 4,
+      "p95": 8,
+      "p99": 9
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "render",
+      "browser": "webkit",
+      "workload": "grid-pan-2d-v1",
+      "backend": "svg",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samples": 20,
+      "p50": 5,
+      "p95": 5,
+      "p99": 5
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "render",
+      "browser": "webkit",
+      "workload": "sphere-rotate-3d-v1",
+      "backend": "canvas3d",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samples": 20,
+      "p50": 1,
+      "p95": 1,
+      "p99": 1
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "extended",
+      "browser": "webkit",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 64,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            1,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 1
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            0,
+            1,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 1
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "extended",
+      "browser": "webkit",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 256,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            1,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 1
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "extended",
+      "browser": "webkit",
+      "workload": "grid-pick-refresh-2d-v1",
+      "backend": "scene-index-2d",
+      "scale": 1024,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "indexBuild": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "brutePickBatch": {
+          "p50BySession": [
+            2,
+            2,
+            2
+          ],
+          "minP50": 2,
+          "maxP50": 2
+        },
+        "indexedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "indexRefresh": {
+          "p50BySession": [
+            1,
+            1,
+            1
+          ],
+          "minP50": 1,
+          "maxP50": 1
+        },
+        "refreshedPickBatch": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "extended",
+      "browser": "webkit",
+      "workload": "shape-churn-2d-v1",
+      "backend": "canvas2d",
+      "scale": 24,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    },
+    {
+      "jobId": "143242717661",
+      "kind": "extended",
+      "browser": "webkit",
+      "workload": "shape-churn-2d-v1",
+      "backend": "svg",
+      "scale": 24,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "samplesPerSession": 10,
+      "sessions": 3,
+      "variation": {
+        "mutation": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        },
+        "render": {
+          "p50BySession": [
+            0,
+            0,
+            0
+          ],
+          "minP50": 0,
+          "maxP50": 0
+        }
+      }
+    }
+  ],
+  "visual": {
+    "records": 12,
+    "compared": 26880,
+    "changed": 0
+  },
+  "registryAudit": {
+    "observedAt": "2026-12-02T05:28:33.336Z",
+    "githubRunId": "46817343140",
+    "checkoutSha": "7fa892b284e9ddd37dde7d90fde3798fbb0adad9",
+    "status": "clear",
+    "severities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "advisories": []
+  },
+  "gates": [
+    {
+      "id": "machine-baseline",
+      "status": "observed",
+      "owner": "quality",
+      "reason": "Exact main CI, all required jobs; no release implication"
+    },
+    {
+      "id": "private-retention",
+      "status": "blocked",
+      "owner": "organization owner",
+      "reason": "No approved storage or retained artifact; build once in authorized environment"
+    },
+    {
+      "id": "consumer-matrix",
+      "status": "unverified",
+      "owner": "quality/API",
+      "reason": "Node 20/22, React 18 and other versions, other bundlers and OS/browser platforms"
+    },
+    {
+      "id": "physical-gpu",
+      "status": "unverified",
+      "owner": "quality/rendering",
+      "reason": "No approved physical device or authenticated device receipt"
+    },
+    {
+      "id": "visual-full",
+      "status": "unverified",
+      "owner": "rendering/quality",
+      "reason": "Reviewed backend-specific references and tolerances required"
+    },
+    {
+      "id": "representative-performance",
+      "status": "unverified",
+      "owner": "performance/product",
+      "reason": "Representative workloads/devices, independent repeated studies and approved product requirements"
+    },
+    {
+      "id": "manual-accessibility",
+      "status": "unverified",
+      "owner": "quality/accessibility",
+      "reason": "Human keyboard, assistive technology, zoom, contrast and touch review"
+    },
+    {
+      "id": "standards-migration",
+      "status": "blocked",
+      "owner": "product owner",
+      "reason": "Explicit standards and migration/UI disposition; #3"
+    },
+    {
+      "id": "compatibility-decisions",
+      "status": "blocked",
+      "owner": "product/API owner",
+      "reason": "Dynamic geometry and visible-surface picking remain reserved"
+    },
+    {
+      "id": "license-commercial",
+      "status": "blocked",
+      "owner": "product/legal owner",
+      "reason": "Separate license/commercial/distribution review"
+    },
+    {
+      "id": "production-decision",
+      "status": "blocked",
+      "owner": "product owner",
+      "reason": "Explicit production go/no-go after evidence review"
+    },
+    {
+      "id": "distribution-decision",
+      "status": "blocked",
+      "owner": "product owner",
+      "reason": "Separate authorization for exact retained digest and channel"
+    },
+    {
+      "id": "post-release",
+      "status": "not-applicable",
+      "owner": "release owner",
+      "reason": "No authorized distribution has occurred"
+    }
+  ],
+  "productionApproved": false,
+  "distributionApproved": false,
+  "releaseReady": false,
+  "disposition": "no-go"
+}
