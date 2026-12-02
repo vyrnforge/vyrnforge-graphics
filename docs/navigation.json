@@ -22,6 +22,16 @@
       "title": "Optional React"
     },
     {
+      "id": "react-2d",
+      "path": "react-2d.md",
+      "title": "React 2D"
+    },
+    {
+      "id": "react-3d",
+      "path": "react-3d.md",
+      "title": "React 3D"
+    },
+    {
       "id": "api",
       "path": "api/README.md",
       "title": "API inventory"

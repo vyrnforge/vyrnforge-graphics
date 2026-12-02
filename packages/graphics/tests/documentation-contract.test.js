@@ -23,7 +23,7 @@ test('documentation API inventory exactly matches all built named runtime and de
 test('independent docs navigation is complete, native-first and local links resolve',()=>{
     const nav=json('docs/navigation.json');
     assert.equal(nav.schema,'graphics-docs-navigation-v1');
-    assert.deepEqual(nav.pages.map(p=>p.id),['start','native-2d','native-3d','react','api','compatibility','playground']);
+    assert.deepEqual(nav.pages.map(p=>p.id),['start','native-2d','native-3d','react','react-2d','react-3d','api','compatibility','playground']);
     assert.equal(new Set(nav.pages.map(p=>p.path)).size,nav.pages.length);
     const index=read('docs/README.md');
     for(const page of nav.pages){

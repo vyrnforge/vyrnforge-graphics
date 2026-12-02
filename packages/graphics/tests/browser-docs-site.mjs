@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {exerciseReactDocs} from './browser-react-docs.mjs';
 import {serveDocsSite,verifyDocsUnchanged} from './local-docs-site.mjs';
 
 export async function runDocsBrowser({browser,engine,site,artifact}){
@@ -21,7 +22,7 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
         const routes=new Map([['Start here','index.html'],['Native 2D','native-2d.html'],['Native 3D','native-3d.html'],
-            ['Optional React','react.html'],['API inventory','api.html'],['Compatibility and evidence','compatibility.html'],['Playground architecture','playground.html']]);
+            ['Optional React','react.html'],['React 2D','react-2d.html'],['React 3D','react-3d.html'],['API inventory','api.html'],['Compatibility and evidence','compatibility.html'],['Playground architecture','playground.html']]);
         const nav=()=>page.getByRole('navigation',{name:'Documentation'});
         const destination=name=>new URL(routes.get(name),server.url).href;
         async function assertRoute(name){
@@ -124,11 +125,14 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
             results.push({dimension,requested,effective,initialBackend:'canvas',reset:true,picking:true,keyboardMount:true,
                 keyboardSelectionAlternative:true,resize:true,dispose:true,remount:true,navigationCleanup:true});
         }
+        const reactDemos=await exerciseReactDocs({page,navigate,assertRoute});
+        await navigate('API inventory');
+        assert.equal(await page.locator('main details').count(),site.provenance.apiReference.symbols+site.provenance.apiReference.supportTypes);
         assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.deepEqual(failed,[]);
         await verifyDocsUnchanged(site);
         const receipt={checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,packageTreeSha256:artifact.packageTreeSha256,
-            distSha256:artifact.distSha256,siteSha256:site.sha256,browser:engine,browserVersion:browser.version(),layouts,demos:results,
-            scope:'local exact static output; selected native fixtures; keyboard and responsive smoke, not accessibility qualification',passed:true};
+            distSha256:artifact.distSha256,siteSha256:site.sha256,browser:engine,browserVersion:browser.version(),layouts,demos:results,reactDemos,apiReference:site.provenance.apiReference,
+            scope:'local exact static output; selected native and optional React fixtures; keyboard and responsive smoke, not accessibility qualification',passed:true};
         console.log('GRAPHICS_DOCS_BROWSER_V1 '+JSON.stringify(receipt));return receipt;
     }finally{try{await context?.close();}finally{await server.close();}}
 }

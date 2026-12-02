@@ -7,6 +7,7 @@ Private evaluation candidate **0.10.0-rc.2**. Native 2D and 3D are independent e
 - [Native 2D](native-2d.md): scenes, camera, Canvas/SVG and lifecycle.
 - [Native 3D](native-3d.md): meshes, camera, Canvas/WebGL and lifecycle.
 - [Optional React](react.md): thin host adapters; native owns the drawing surface.
+- [React 2D](react-2d.md) and [React 3D](react-3d.md): separate optional StrictMode fixtures.
 - [API inventory](api/README.md): all named exports and declaration origins.
 - [Compatibility and evidence](compatibility.md): retained paths, exact tested scopes and gaps.
 - [Playground architecture](playground.md): independent local build, example lifecycle and validation.

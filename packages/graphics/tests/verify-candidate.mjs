@@ -14,6 +14,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repository = path.resolve(root, '../..');
 const require = createRequire(import.meta.url);
 const tsc = require.resolve('typescript/bin/tsc');
+const reactDomRequire=createRequire(require.resolve('react-dom/package.json'));
+const schedulerPackage=reactDomRequire.resolve('scheduler/package.json');
 const npmCli = resolveNpmCli();
 const playwrightCli = resolvePlaywrightCli(require);
 const run = (cmd, args, cwd = root, capture = false, env = process.env) =>
@@ -71,7 +73,7 @@ try {
         lockSha256:sha256(await readFile(path.join(repository,'pnpm-lock.yaml'))),
         playwrightVersion:require('@playwright/test/package.json').version,
         esbuildVersion:require('esbuild/package.json').version,typescriptVersion:require('typescript/package.json').version,
-        reactVersion:require('react/package.json').version,reactDomVersion:require('react-dom/package.json').version,
+        reactVersion:require('react/package.json').version,reactDomVersion:require('react-dom/package.json').version,schedulerVersion:JSON.parse(await readFile(schedulerPackage,'utf8')).version,
         dirty:!!run('git',['status','--porcelain','--untracked-files=normal'],repository,true).trim(),
         archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
     const identity={tarball,installed,archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
@@ -103,6 +105,7 @@ console.log('Packed native consumer: passed without React');
         await mkdir(path.dirname(target),{recursive:true});
         await symlink(source,target,'junction');
     }
+    await symlink(path.dirname(schedulerPackage),path.join(modules,'scheduler'),'junction');
     await writeFile(path.join(consumer,'react.mjs'),`
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
@@ -117,7 +120,7 @@ console.log('Packed React consumer: passed');
     await writeFile(path.join(consumer,'consumer.ts'),entries.map((e,i)=>'import type * as Surface'+i+' from '+JSON.stringify(e)+';').join('\n')+'\nexport type Surfaces=['+entries.map((_,i)=>'typeof Surface'+i).join(',')+'];\n');
     await verifyUnchanged(identity);
     const docsSite=await buildDocsSite({repository,consumer,installed,artifact:provenance});
-    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts','docs-source/docs-native-2d.ts','docs-source/docs-native-3d.ts']}));
+    await writeFile(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,skipLibCheck:false},include:['consumer.ts','docs-source/docs-native-2d.ts','docs-source/docs-native-3d.ts','docs-source/react-2d.ts','docs-source/react-3d.ts','docs-source/react-controller.ts']}));
     run(process.execPath,[tsc,'-p','tsconfig.json'],consumer);
     console.log('Packed private consumer: all runtime and type exports verified, license included');
     await verifyUnchanged(identity);
@@ -129,7 +132,7 @@ console.log('Packed React consumer: passed');
     }
     await verifyUnchanged(identity);
     await verifyDocsUnchanged(docsSite);
-    console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));
+    console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,apiReference:docsSite.provenance.apiReference,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));
     console.log('GRAPHICS_PACKAGE_FILES_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,packageTreeSha256:packageTree.sha256,platform:process.platform,files:packageTree.files}));
     if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
