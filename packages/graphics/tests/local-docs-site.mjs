@@ -5,11 +5,12 @@ import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {build} from 'esbuild';
+import {packedSignatures} from './api-signatures.mjs';
 import {sha256,snapshotTree} from './artifact-identity.mjs';
 
-const ids=['start','native-2d','native-3d','react','api','compatibility','playground'];
+const ids=['start','native-2d','native-3d','react','react-2d','react-3d','api','compatibility','playground'];
 const route=id=>id==='start'?'index.html':id+'.html';
-export const siteFiles=[...ids.map(route),'native-2d.js','native-3d.js','site.css','inventory.json','support-evidence.json','site-provenance.json','LICENSE.txt'].sort();
+export const siteFiles=[...ids.map(route),'native-2d.js','native-3d.js','react-2d.js','react-3d.js','site.css','inventory.json','api-signatures.json','support-evidence.json','site-provenance.json','LICENSE.txt'].sort();
 const html=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const posix=p=>p.split(path.sep).join('/');
 const repoBase='https://github.com/vyrnforge/vyrnforge-graphics/';
@@ -89,6 +90,54 @@ export function validateNativeInputs({inputs,outputs},consumer,installed,dimensi
     assert(Object.values(outputs).every(o=>o.imports.length===0),'Native bundle contains unresolved external imports');
     return sdk.sort();
 }
+export function validateReactInputs({inputs,outputs},consumer,installed,dimension){
+    assert(['2d','3d'].includes(dimension));
+    const dist=path.resolve(installed,'dist'),staging=path.resolve(consumer,'docs-source'),modules=path.resolve(consumer,'node_modules');
+    const local=new Set(['react-'+dimension+'.ts','react-controller.ts']),seen=new Set(),sdk=[],framework=[];
+    for(const file of Object.keys(inputs)){
+        const absolute=path.resolve(consumer,file);
+        if(absolute.startsWith(dist+path.sep)){
+            const relative=posix(path.relative(dist,absolute));
+            const native=dimension==='2d'?/^(?:2d\/[\w-]+\.js|shared\/viewport\.js)$/:/^(?:3d\/[\w-]+\.js|shared\/viewport\.js|core\.js|rendering\.js|spatial\.js|advanced\.js|viewport\.js)$/;
+            assert(native.test(relative)||relative==='react/'+dimension+'.js'||relative==='react/view.js','Unexpected or opposite SDK input: '+relative);
+            sdk.push(relative);
+        }else if(absolute.startsWith(staging+path.sep)){
+            const relative=posix(path.relative(staging,absolute));assert(local.has(relative),'Unexpected React demo source');seen.add(relative);
+        }else{
+            assert(absolute.startsWith(modules+path.sep),'Non-consumer React input');
+            const relative=posix(path.relative(modules,absolute));
+            assert(/^(?:react|react-dom|scheduler)\/[\w./-]+\.js$/.test(relative),'Unexpected framework input: '+relative);framework.push(relative);
+        }
+    }
+    assert.deepEqual([...seen].sort(),[...local].sort());
+    for(const file of [dimension+'/index.js','react/'+dimension+'.js','react/view.js'])assert(sdk.includes(file),'Missing packed '+file);
+    for(const name of ['react/','react-dom/','scheduler/'])assert(framework.some(f=>f.startsWith(name)),'Missing locked framework '+name);
+    assert(Object.values(outputs).every(o=>o.imports.length===0),'Unresolved optional bundle import');
+    return {sdkInputs:sdk.sort(),frameworkInputs:framework.sort()};
+}
+function reactMarkup(id){
+    const two=id==='react-2d',dimension=two?'2D':'3D';
+    return '<section class="demo" aria-labelledby="demo-title"><h2 id="demo-title">Optional React '+dimension+' playground</h2>'+
+      '<p id="demo-description">Development StrictMode fixture. React owns the host, native owns the renderer. Replace scene/camera or label to recreate; backend, mode and callbacks update in place. Selection controls provide a non-pointer alternative.</p>'+
+      '<div class="demo-controls"><button id="demo-mount" type="button">Mount</button><button id="demo-unmount" type="button" disabled>Unmount</button>'+
+      '<label for="demo-backend">Requested backend</label><select id="demo-backend" disabled><option value="canvas">Canvas</option>'+
+      (two?'<option value="svg">SVG</option>':'<option value="auto">Auto</option><option value="webgl">WebGL2 (experimental)</option>')+'</select>'+
+      '<label for="demo-mode">Render mode</label><select id="demo-mode" disabled><option value="demand">Demand</option><option value="continuous">Continuous</option></select>'+
+      '<button id="demo-mutate" type="button" disabled>'+(two?'Move circle':'Rotate box')+'</button><button id="demo-reset" type="button" disabled>Reset</button>'+
+      '<button id="demo-select" type="button" disabled>Select object</button><button id="demo-clear" type="button" disabled>Clear selection</button>'+
+      '<button id="demo-replace" type="button" disabled>Replace scene and camera</button><button id="demo-label" type="button" disabled>Change label</button>'+
+      '<button id="demo-callback" type="button" disabled>Replace callbacks</button></div>'+
+      '<div id="demo-host" aria-describedby="demo-description"></div><p id="demo-status" role="status" data-mounted="false">Unmounted</p>'+
+      '<p id="demo-selection" role="status">No selection</p><output id="demo-stats">No active renderer</output><p id="demo-error" role="alert"></p>'+
+      '<p>Selected fixture observations, not a full React version or physical GPU support claim.</p></section>';
+}
+function signatureMarkup(reference,checkoutSha){
+    const code=s=>'<pre><code>'+html(s)+'</code></pre>';
+    return '<section aria-label="Packed declaration reference"><h2>Declared signatures and members</h2><p><a href="api-signatures.json">Machine-readable signature reference</a>. Public declared members are shown; follow base classes for inherited declarations. These are TypeScript signatures, not behavioral guarantees.</p>'+
+      reference.symbols.map(s=>'<details><summary>'+html(s.declaredName)+' — '+html(s.kind)+'</summary><p>'+html(s.exposures.map(e=>e.entrypoint+': '+e.name).join(', '))+
+      ' · <a href="'+repoBase+'blob/'+checkoutSha+'/'+s.source+'">Source declaration</a></p>'+s.declarations.map(d=>code(d.signature)).join('')+'</details>').join('')+
+      '<h2>React supporting declaration types</h2><p>These are referenced types, not deep-import entrypoints.</p>'+reference.support.map(s=>'<details><summary>'+html(s.name)+'</summary>'+code(s.signature)+'</details>').join('')+'</section>';
+}
 function demoMarkup(id){
     const two=id==='native-2d',dimension=two?'2D':'3D';
     return '<section class="demo" aria-labelledby="demo-title"><h2 id="demo-title">Native '+dimension+' playground</h2>'+
@@ -105,13 +154,14 @@ function demoMarkup(id){
 }
 function shell(page,pages,body){
     const native=page.id==='native-2d'||page.id==='native-3d';
+    const optional=page.id==='react-2d'||page.id==='react-3d';
     return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
       '<title>'+html(page.title)+' — Vyrnforge Graphics</title><link rel="icon" href="data:,"><link rel="stylesheet" href="site.css"></head>'+
       '<body><a class="skip" href="#main">Skip to content</a><header><strong>Vyrnforge Graphics SDK</strong><p>Private evaluation documentation · local preview only</p></header>'+
       '<div class="layout"><nav aria-label="Documentation"><ul>'+pages.map(p=>'<li><a href="'+route(p.id)+'"'+(p.id===page.id?' aria-current="page"':'')+'>'+html(p.title)+'</a></li>').join('')+'</ul></nav>'+
-      '<main id="main" tabindex="-1">'+body+(native?demoMarkup(page.id):'')+'</main></div>'+
+      '<main id="main" tabindex="-1">'+body+(native?demoMarkup(page.id):optional?reactMarkup(page.id):'')+'</main></div>'+
       '<footer><p>Vyrnforge · source-available evaluation candidate. No production, publication or distribution approval.</p><p><a href="LICENSE.txt">License</a> · <a href="site-provenance.json">Build provenance</a></p></footer>'+
-      (native?'<script type="module" src="'+page.id+'.js"></script>':'')+'</body></html>\n';
+      (native||optional?'<script type="module" src="'+page.id+'.js"></script>':'')+'</body></html>\n';
 }
 export function checkSiteInventory(files){
     assert.deepEqual(files.map(f=>f.path).sort(),siteFiles,'Unexpected or missing static output');
@@ -122,26 +172,29 @@ export async function buildDocsSite({repository,consumer,installed,artifact}){
     assert.deepEqual(nav.pages.map(p=>p.id),ids);
     for(const page of nav.pages)assert(/^[\w/-]+\.md$/.test(page.path)&&!page.path.includes('..'));
     const inputNames=['docs/navigation.json',...nav.pages.map(p=>'docs/'+p.path),'docs/api/inventory.json','standards/support-evidence.json',
-        'docs/site/site.css','docs/site/native-controller.js','docs/site/native-2d.js','docs/site/native-3d.js',
-        'packages/graphics/examples/docs-native-2d.ts','packages/graphics/examples/docs-native-3d.ts','packages/graphics/tests/local-docs-site.mjs'].sort();
+        'docs/site/site.css','docs/site/native-controller.js','docs/site/native-2d.js','docs/site/native-3d.js','docs/site/react-2d.ts','docs/site/react-3d.ts','docs/site/react-controller.ts',
+        'packages/graphics/examples/docs-native-2d.ts','packages/graphics/examples/docs-native-3d.ts','packages/graphics/tests/local-docs-site.mjs','packages/graphics/tests/api-signatures.mjs'].sort();
     const inputs=new Map(await Promise.all(inputNames.map(async name=>[name,await readFile(path.join(repository,name))])));
     const sourceFiles=inputNames.map(name=>({path:name,sha256:sha256(inputs.get(name))}));
     const sourceSha256=sha256(JSON.stringify(sourceFiles));
     const staging=path.join(consumer,'docs-source'),out=path.join(consumer,'docs-output'),repeat=path.join(consumer,'docs-repeat');
     const license=await readFile(path.join(installed,'LICENSE'));
     await mkdir(staging);
-    for(const name of ['native-controller.js','native-2d.js','native-3d.js'])await writeFile(path.join(staging,name),inputs.get('docs/site/'+name));
+    for(const name of ['native-controller.js','native-2d.js','native-3d.js','react-2d.ts','react-3d.ts','react-controller.ts'])await writeFile(path.join(staging,name),inputs.get('docs/site/'+name));
     for(const name of ['docs-native-2d.ts','docs-native-3d.ts'])await writeFile(path.join(staging,name),inputs.get('packages/graphics/examples/'+name));
+    const manifest=JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
+    const reference=packedSignatures(installed,manifest,JSON.parse(inputs.get('docs/api/inventory.json').toString('utf8')));
     async function buildOne(destination){
         await mkdir(destination);
         const write=(name,bytes)=>writeFile(path.join(destination,name),bytes);
         for(const page of nav.pages){
             const from='docs/'+page.path;
             const markup=renderMarkdown(inputs.get(from).toString('utf8'),link=>resolveDocsLink(link,{from,pages:nav.pages,repository,checkoutSha:artifact.checkoutSha}));
-            await write(route(page.id),shell(page,nav.pages,markup));
+            await write(route(page.id),shell(page,nav.pages,markup+(page.id==='api'?signatureMarkup(reference,artifact.checkoutSha):'')));
         }
         await write('site.css',inputs.get('docs/site/site.css'));
         await write('inventory.json',inputs.get('docs/api/inventory.json'));
+        await write('api-signatures.json',JSON.stringify(reference,null,2)+'\n');
         await write('support-evidence.json',inputs.get('standards/support-evidence.json'));
         await write('LICENSE.txt',license);
         const bundles=[];
@@ -154,10 +207,21 @@ export async function buildDocsSite({repository,consumer,installed,artifact}){
             await write('native-'+dimension+'.js',bytes);
             bundles.push({dimension,sha256:sha256(bytes),bytes:bytes.length,sdkInputs});
         }
+        for(const dimension of ['2d','3d']){
+            const result=await build({absWorkingDir:consumer,entryPoints:[path.join(staging,'react-'+dimension+'.ts')],bundle:true,metafile:true,
+                write:false,format:'esm',platform:'browser',target:'es2022',charset:'utf8',legalComments:'inline',sourcemap:false,
+                preserveSymlinks:true,define:{'process.env.NODE_ENV':'"development"'}});
+            const receipt=validateReactInputs(result.metafile,consumer,installed,dimension);
+            assert.equal(result.outputFiles.length,1);
+            const bytes=result.outputFiles[0].contents;await write('react-'+dimension+'.js',bytes);
+            bundles.push({dimension:'react-'+dimension,sha256:sha256(bytes),bytes:bytes.length,...receipt});
+        }
         const provenance={schema:'graphics-docs-site-v1',checkoutSha:artifact.checkoutSha,lockSha256:artifact.lockSha256,
             archiveSha256:artifact.archiveSha256,packageTreeSha256:artifact.packageTreeSha256,distSha256:artifact.distSha256,
             packageVersion:JSON.parse(await readFile(path.join(installed,'package.json'),'utf8')).version,
             node:artifact.node,npm:artifact.npm,pnpmPin:artifact.pnpmPin,esbuildVersion:artifact.esbuildVersion,typescriptVersion:artifact.typescriptVersion,
+            reactVersion:artifact.reactVersion,reactDomVersion:artifact.reactDomVersion,schedulerVersion:artifact.schedulerVersion,
+            apiReference:{symbols:reference.symbols.length,exposures:reference.symbols.reduce((n,s)=>n+s.exposures.length,0),members:reference.symbols.reduce((n,s)=>n+s.declarations.reduce((m,d)=>m+d.members.length,0),0),supportTypes:reference.support.length},
             sourceSha256,sourceFiles,bundles,scope:'local evaluation only; no retention or deployment'};
         await write('site-provenance.json',JSON.stringify(provenance,null,2)+'\n');
         const snapshot=await snapshotTree(destination);checkSiteInventory(snapshot.files);
