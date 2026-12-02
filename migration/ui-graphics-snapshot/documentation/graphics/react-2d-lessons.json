@@ -1,0 +1,68 @@
+[
+  {
+    "title": "01 — Your first vector scene",
+    "goal": "Mount a native 2D scene inside React without writing a drawing loop.",
+    "steps": [
+      "Build or install the authorized private Graphics artifact.",
+      "Create Scene2D, Camera2D and Shape2D in useMemo; give Graphics2D a nonzero height.",
+      "Start with demand rendering and a static scene."
+    ],
+    "code": null,
+    "try": "Load Vector path, change Geometry to Circle, then compare generated React TSX with the first-scene example."
+  },
+  {
+    "title": "02 — Shapes, paths and paint",
+    "goal": "Build scalable vector geometry and apply fills and strokes.",
+    "steps": [
+      "Use Shape2D.rectangle or circle for primitive geometry and PathBuilder2D for custom contours.",
+      "Use a solid fill or linearGradient2D; set stroke and lineWidth independently.",
+      "Mutate the native shape and invalidate in demand mode."
+    ],
+    "code": "const path = new PathBuilder2D().moveTo(-60, 40).lineTo(0, -40).lineTo(60, 40).close().build();\nscene.add(Shape2D.path('Triangle', path, { fill: '#38bba7' }));\nviewport.invalidate();",
+    "try": "Open the Material or Paint inspector section. Change the shape, gradient colors and opacity, then switch SVG and Canvas."
+  },
+  {
+    "title": "03 — Layers and transforms",
+    "goal": "Compose independent objects and control drawing and picking order.",
+    "steps": [
+      "Layer2D order is local to siblings. A child remains inside its layer's ordering scope.",
+      "Use setPosition, setRotation and setScale for local transforms. Camera pan and zoom do not change object coordinates.",
+      "Select objects through an accessible parallel control as well as pointer picking."
+    ],
+    "code": "const artwork = scene.add(new Layer2D('Artwork', 0));\nconst annotation = scene.add(new Layer2D('Annotation', 1));\nartwork.setOrder(2);\nviewport.invalidate();",
+    "try": "Load Layered diagram. Toggle Artwork above annotation, then click the overlapping area and inspect selection events."
+  },
+  {
+    "title": "04 — Sprites and tilemaps",
+    "goal": "Choose an appropriate representation for image assets and large tiled scenes.",
+    "steps": [
+      "Sprite2D wraps a permitted image source in a centered local rectangle. Image alpha is not a picking mask.",
+      "TileMap2D stores palette entries and integer cell indexes. The candidate supports up to 65,536 cells per map.",
+      "Use setTile to update a valid cell and invalidate. Pointer hits include tile coordinates when a populated tile is picked."
+    ],
+    "code": "const map = new TileMap2D('Map', {\n  columns: 2, rows: 2, tileWidth: 16,\n  palette: [{ type: 'color', color: '#38bba7' }],\n  tiles: [0, 0, -1, 0],\n});\nscene.add(map);\nmap.setTile(0, 1, 0);\nviewport.invalidate();",
+    "try": "Load Tilemap performance, change Map size and camera zoom, then pick a visible tile and open Events. Sprite usage is a code example, not an interactive studio control."
+  },
+  {
+    "title": "05 — Camera, picking and lifecycle",
+    "goal": "Separate application state and the native viewport lifecycle.",
+    "steps": [
+      "Camera2D.setPosition and setZoom change world-to-screen mapping.",
+      "React onPick returns a shape, world/local coordinates and optional tile coordinates.",
+      "Use continuous mode only for requested animation, update native nodes in the frame callback and let the React adapter dispose the viewport."
+    ],
+    "code": "<Graphics2D scene={scene} camera={camera}\n  mode={playing ? 'continuous' : 'demand'}\n  onPick={(hit, viewport) => viewport.select(hit?.node ?? null)}\n  style={{ height: 320 }}/>",
+    "try": "Open the Camera inspector section. Pan and zoom, play and pause rotation, select artwork using the keyboard, and reset the studio."
+  },
+  {
+    "title": "06 — Canvas, SVG and performance",
+    "goal": "Read actual renderer workload and identify the right optimization.",
+    "steps": [
+      "Canvas and SVG consume the same scene. SVG retains visible DOM nodes; Canvas batches eligible opaque tile runs.",
+      "Viewport culling limits candidate cells and shapes. SceneIndex2D is an explicit snapshot: refresh it after scene changes before querying.",
+      "CPU submission milliseconds are not GPU timing. Compare draw calls and tile candidates under the same configuration."
+    ],
+    "code": "const index = new SceneIndex2D(scene);\nindex.refresh();\nconst hit = index.pick(camera, x, y, width, height);",
+    "try": "Compare the tilemap preset across renderers and zoom levels. Open Performance and inspect the actual candidate tile count, draw calls and SVG reuse."
+  }
+]
