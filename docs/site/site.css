@@ -1,6 +1,6 @@
 :root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.55;--line:#7a8795;--accent:#145b96}
 *{box-sizing:border-box}body{margin:0;background:Canvas;color:CanvasText}
-a{color:LinkText;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #f0a300;outline-offset:3px}
+a{color:LinkText;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #f0a300;outline-offset:3px}
 .skip{position:absolute;left:.75rem;top:-6rem;padding:.5rem;background:Canvas;color:CanvasText;z-index:2}.skip:focus{top:.75rem}
 header,footer{padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
 header strong{font-size:1.2rem}header p,footer p{margin:.25rem 0}
@@ -16,3 +16,6 @@ footer{border-top:1px solid var(--line);border-bottom:0;font-size:.9rem}
 @media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr);gap:1rem}nav ul{display:flex;flex-wrap:wrap;gap:.25rem}nav a{padding:.45rem}nav a[aria-current=page]{border-inline-start:0;border-bottom:3px solid var(--accent)}}
 
 main details{border-bottom:1px solid var(--line);padding:.45rem 0}main summary{cursor:pointer;font-weight:600}main pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;padding:.75rem;border:1px solid var(--line)}
+
+/* Keep native keyboard focus discoverable; do not rely on color alone. */
+main:focus{outline:3px solid #f0a300;outline-offset:3px}

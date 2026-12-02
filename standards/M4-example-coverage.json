@@ -1,0 +1,106 @@
+{
+  "schema": "graphics-example-coverage-v1",
+  "examples": [
+    {
+      "id": "native-2d",
+      "scope": "packed-browser",
+      "files": [
+        "packages/graphics/examples/docs-native-2d.ts",
+        "docs/site/native-2d.js",
+        "docs/site/native-controller.js"
+      ],
+      "evidence": "Extracted declaration typecheck and actual 2D Canvas/SVG fixture in three browser lanes"
+    },
+    {
+      "id": "native-3d",
+      "scope": "packed-browser",
+      "files": [
+        "packages/graphics/examples/docs-native-3d.ts",
+        "docs/site/native-3d.js"
+      ],
+      "evidence": "Extracted declaration typecheck and actual 3D Canvas/Auto fixture in three browser lanes"
+    },
+    {
+      "id": "react-2d",
+      "scope": "packed-browser",
+      "files": [
+        "docs/site/react-2d.ts",
+        "docs/site/react-controller.ts"
+      ],
+      "evidence": "Extracted declaration typecheck and actual 2D StrictMode fixture"
+    },
+    {
+      "id": "react-3d",
+      "scope": "packed-browser",
+      "files": [
+        "docs/site/react-3d.ts"
+      ],
+      "evidence": "Extracted declaration typecheck and actual 3D StrictMode fixture"
+    },
+    {
+      "id": "legacy-topology",
+      "scope": "repository-demo-and-type-sample",
+      "files": [
+        "packages/graphics/examples/network2d.html",
+        "packages/graphics/examples/network2d.js",
+        "packages/graphics/examples/topology-scene.js",
+        "packages/graphics/examples/topology-scene.d.ts",
+        "packages/graphics/examples/react-topology.tsx"
+      ],
+      "evidence": "Built-dist relative imports; React wrapper strict typechecked; entire HTML/TSX app not executed by local docs browser fixture; native pagehide disposes unless persisted"
+    },
+    {
+      "id": "legacy-vector",
+      "scope": "repository-demo-and-type-sample",
+      "files": [
+        "packages/graphics/examples/vector2d.html",
+        "packages/graphics/examples/vector2d.js",
+        "packages/graphics/examples/vector-scene.js",
+        "packages/graphics/examples/vector-scene.d.ts",
+        "packages/graphics/examples/react-vector.tsx"
+      ],
+      "evidence": "Built-dist relative imports; React wrapper strict typechecked; entire HTML/TSX app not executed by local docs browser fixture; native pagehide disposes unless persisted"
+    },
+    {
+      "id": "legacy-tile",
+      "scope": "repository-demo-and-type-sample",
+      "files": [
+        "packages/graphics/examples/tilemap.html",
+        "packages/graphics/examples/tilemap.js",
+        "packages/graphics/examples/tile-scene.js",
+        "packages/graphics/examples/tile-scene.d.ts",
+        "packages/graphics/examples/react-tilemap.tsx"
+      ],
+      "evidence": "Built-dist relative imports; React wrapper strict typechecked; entire HTML/TSX app not executed by local docs browser fixture; native pagehide disposes unless persisted"
+    },
+    {
+      "id": "legacy-performance",
+      "scope": "repository-demo-and-type-sample",
+      "files": [
+        "packages/graphics/examples/performance2d.html",
+        "packages/graphics/examples/performance2d.js",
+        "packages/graphics/examples/performance-scene.js",
+        "packages/graphics/examples/performance-scene.d.ts",
+        "packages/graphics/examples/react-performance.tsx"
+      ],
+      "evidence": "Built-dist relative imports; React wrapper strict typechecked; entire HTML/TSX app not executed by local docs browser fixture; native pagehide disposes unless persisted"
+    },
+    {
+      "id": "legacy-3d",
+      "scope": "historical-source-demo",
+      "files": [
+        "packages/graphics/examples/index.html",
+        "packages/graphics/examples/playground.js"
+      ],
+      "evidence": "Historical source import; explicit unmount control; not exact packed or whole-page verified"
+    },
+    {
+      "id": "legacy-react-3d",
+      "scope": "type-sample",
+      "files": [
+        "packages/graphics/examples/react-3d.tsx"
+      ],
+      "evidence": "Strict types; not whole sample browser-executed"
+    }
+  ]
+}

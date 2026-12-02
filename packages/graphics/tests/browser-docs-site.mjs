@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {exerciseReactDocs} from './browser-react-docs.mjs';
+import {inspectRouteAccessibility,exerciseKeyboardAccessibility} from './browser-docs-accessibility.mjs';
 import {serveDocsSite,verifyDocsUnchanged} from './local-docs-site.mjs';
 
 export async function runDocsBrowser({browser,engine,site,artifact}){
@@ -45,7 +46,7 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
             }
             await assertRoute(name);
         }
-        const layouts=[];
+        const layouts=[],accessibilityRoutes=[];
         for(const width of [1024,375]){
             await page.setViewportSize({width,height:768});
             for(const name of routes.keys()){
@@ -53,6 +54,7 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
                 const fit=await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
                 assert(fit,'Horizontal page overflow: '+name+' at '+width);
                 layouts.push({route:name,width,fit});
+                accessibilityRoutes.push(await inspectRouteAccessibility(page,name,width));
             }
         }
         const results=[];
@@ -126,12 +128,13 @@ export async function runDocsBrowser({browser,engine,site,artifact}){
                 keyboardSelectionAlternative:true,resize:true,dispose:true,remount:true,navigationCleanup:true});
         }
         const reactDemos=await exerciseReactDocs({page,navigate,assertRoute});
+        const accessibility=await exerciseKeyboardAccessibility({page,navigate});
         await navigate('API inventory');
         assert.equal(await page.locator('main details').count(),site.provenance.apiReference.symbols+site.provenance.apiReference.supportTypes);
         assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.deepEqual(failed,[]);
         await verifyDocsUnchanged(site);
         const receipt={checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,packageTreeSha256:artifact.packageTreeSha256,
-            distSha256:artifact.distSha256,siteSha256:site.sha256,browser:engine,browserVersion:browser.version(),layouts,demos:results,reactDemos,apiReference:site.provenance.apiReference,
+            distSha256:artifact.distSha256,siteSha256:site.sha256,browser:engine,browserVersion:browser.version(),layouts,demos:results,reactDemos,accessibility:{routes:accessibilityRoutes,...accessibility},apiReference:site.provenance.apiReference,
             scope:'local exact static output; selected native and optional React fixtures; keyboard and responsive smoke, not accessibility qualification',passed:true};
         console.log('GRAPHICS_DOCS_BROWSER_V1 '+JSON.stringify(receipt));return receipt;
     }finally{try{await context?.close();}finally{await server.close();}}

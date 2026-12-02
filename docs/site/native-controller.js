@@ -44,7 +44,7 @@ export function wireNative({mount,mutate,reset,hit}){
                 if(event.target!==v.canvas&&!v.canvas.contains(event.target))return;
                 const node=hit(v.pick(event.clientX,event.clientY));v.select(node);showSelection(node);
             },{signal:events.signal});
-            backend.value='canvas';status.dataset.mounted='true';setRequested('canvas');setControls(true);
+            backend.value='canvas';status.dataset.mounted='true';setRequested('canvas');setControls(true);$('demo-unmount').focus();
         }catch{dispose();report();}
     }
     $('demo-mount').addEventListener('click',start);
