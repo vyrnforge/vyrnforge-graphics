@@ -115,3 +115,13 @@ for(const mode of ['replace','disconnect'])test('A01 element reentrant '+mode+' 
     else{assert.equal(active.hasViewport,false);assert.equal(active.surfaces,0);assert.equal(active.frames,0);}
     assert.equal(terminal.created,terminal.disposed);assert.equal(terminal.surfaces,0);assert.equal(terminal.frames,0);assert(!terminal.hasViewport);
 });
+
+test('A01 repeated reentrant element replacement is bounded and leaves no owned viewport',()=>{
+    const h=elementHarness(),{el,options}=h;el.isConnected=true;let reports=0;
+    const config={...options,backend:'webgl',factories:{...options.factories,webgl(){throw Error('preferred failed');}},onError(){reports++;el.configuration=config;}};
+    const result=attempt(()=>{el.configuration=config;});
+    const terminal=h.snap();receipt('element-bounded',{reports,threw:result.threw,terminal});
+    assert.match(result.error?.message??'',/changed repeatedly/);assert.equal(reports,2);
+    assert.deepEqual(terminal,{created:2,disposed:2,surfaces:0,frames:0,hasViewport:false});
+    el.configuration=options;assert(el.viewport);el.isConnected=false;el.disconnectedCallback();assert.equal(h.snap().created,h.snap().disposed);
+});

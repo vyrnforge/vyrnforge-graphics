@@ -1,4 +1,5 @@
-import {StrictMode, useMemo} from 'react';
+import {Component, StrictMode, useMemo} from 'react';
+import type {ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Graphics2D} from '@vyrnforge/graphics/react/2d';
 import {Graphics3D} from '@vyrnforge/graphics/react/3d';
@@ -28,3 +29,45 @@ function Demo({backend}:{backend:'canvas'|'svg'}){
 }
 Object.assign(window,{graphicsTest:state,renderGraphics:(backend:'canvas'|'svg')=>root.render(<StrictMode><Demo backend={backend}/></StrictMode>),disposeGraphics:()=>root.unmount()});
 root.render(<StrictMode><Demo backend="canvas"/></StrictMode>);
+
+
+// Isolated packed adapter tests; the primary StrictMode consumer is already unmounted.
+class M5Boundary extends Component<{children:ReactNode},{failed:boolean}> {
+    state={failed:false};
+    static getDerivedStateFromError(){return {failed:true};}
+    render(){return this.state.failed?<span data-m5-error="true">Adapter error</span>:this.props.children;}
+}
+async function runM5ReactContracts(){
+    const wait=async(check:()=>boolean,label:string)=>{
+        const end=performance.now()+5000;
+        while(!check()){if(performance.now()>end)throw Error('Timed out: '+label);await new Promise(r=>setTimeout(r,16));}
+    };
+    const scene=new Scene2D(),camera=new Camera2D();scene.add(Shape2D.circle('marker',5));
+    const container=document.createElement('div');document.body.append(container);
+    const injected=new Error('M5 onReady');let caught:unknown,failed:GraphicsViewport2D|null=null;
+    const root=createRoot(container,{onCaughtError:e=>{caught=e;}});
+    let failure;
+    try{
+        root.render(<M5Boundary><Graphics2D scene={scene} camera={camera} backend="canvas" style={{width:32,height:16}}
+            onReady={v=>{failed=v;throw injected;}}/></M5Boundary>);
+        await wait(()=>!!container.querySelector('[data-m5-error]'),'onReady boundary');
+        const v=failed as GraphicsViewport2D|null;
+        failure={caught:caught===injected,disposed:v?.disposed===true,surfaceDetached:v?.surface.isConnected===false,surfaces:container.querySelectorAll('canvas,svg').length};
+    }finally{root.unmount();container.remove();}
+    const host=document.createElement('div');document.body.append(host);const secondRoot=createRoot(host),views:GraphicsViewport2D[]=[];let pick=0,limits;
+    const ready=(v:GraphicsViewport2D)=>views.push(v);
+    const props={scene,camera,backend:'canvas' as const,style:{width:32,height:16},onReady:ready};
+    try{
+        secondRoot.render(<Graphics2D {...props} maxPixels={16} onPick={()=>{pick+=100;}}/>);
+        await wait(()=>!!views[0]?.stats,'first limits');
+        const a=views[0],first=[a.stats!.width,a.stats!.height];
+        secondRoot.render(<Graphics2D {...props} maxPixels={32} onPick={hit=>{if(hit)pick++;}}/>);
+        await wait(()=>!!views[1]?.stats,'second limits');
+        const b=views[1],rect=b.surface.getBoundingClientRect(),second=[b.stats!.width,b.stats!.height];
+        b.surface.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));
+        limits={distinct:a!==b,oldDisposed:a.disposed,oldDetached:!a.surface.isConnected,pick,first,second,surfaces:host.querySelectorAll('canvas,svg').length,terminal:-1,disposed:false};
+        secondRoot.unmount();limits.terminal=host.querySelectorAll('canvas,svg').length;limits.disposed=b.disposed;
+    }finally{secondRoot.unmount();host.remove();}
+    return {failure,limits};
+}
+Object.assign(window,{runM5ReactContracts});

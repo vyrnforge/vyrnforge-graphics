@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 export async function runM5RemainingContracts({page,engine,artifact}){
     const receipt=await page.evaluate(async({webgl})=>{
         const {ImageCache2D}=await import('/dist/2d/images.js');
-        const {GraphicsViewport,Scene3D,Mesh,Geometry,Camera3D,WebGLRenderer,AdvancedRenderer,Picker,SpatialPicker}=await import('/dist/3d/index.js');
+        const {GraphicsViewport,Scene3D,Mesh,Geometry,Camera3D,WebGLRenderer,AdvancedRenderer,Picker,SpatialPicker,PBRMaterial,SurfaceTexture}=await import('/dist/3d/index.js');
         const {defineGraphicsElement}=await import('/dist/web-component.js');
         const waitUntil=async(predicate,label)=>{
             const end=performance.now()+5000;
@@ -52,6 +52,17 @@ export async function runM5RemainingContracts({page,engine,artifact}){
             const previous=element.viewport;element.remove();const terminal={disposed:previous.disposed,surfaces:element.querySelectorAll('canvas').length,viewport:element.viewport===null};
             elementResult={active,terminal};
         }finally{element.remove();host.remove();}
+        const clipHost=makeHost(),clipScene=new Scene3D('clip'),clipCamera=new Camera3D({eye:[0,0,5],near:2,far:4});
+        const tri=z=>new Geometry([-1,-1,z,1,-1,z,0,1,z],[0,1,2]);
+        for(const [id,z] of [['near',4],['inside',2],['far',0]])clipScene.add(new Mesh(id,tri(z)));
+        let clip,cv;
+        try{
+            cv=new GraphicsViewport(clipHost,{scene:clipScene,camera:clipCamera,backend:'canvas',capabilities});
+            await waitUntil(()=>cv.stats!=null,'clip viewport');
+            const rect=cv.surface.getBoundingClientRect(),ray=clipCamera.ray(rect.width/2,rect.height/2,rect.width,rect.height);
+            clip={viewportPick:cv.pick(rect.left+rect.width/2,rect.top+rect.height/2)?.mesh.id??null,
+                explicitPick:SpatialPicker.raycast(clipScene,ray,2,4)?.mesh.id??null,canvasTriangles:cv.stats.triangles};
+        }finally{cv?.dispose();clipHost.remove();}
         let gpu=null;
         if(webgl){
             // Native GL buffer snapshot versus identity-keyed cache after typed-array mutation.
@@ -71,6 +82,35 @@ export async function runM5RemainingContracts({page,engine,artifact}){
                 const fresh=renderer.cache.get(mesh.geometry),replacement=read(fresh.buffers[0]);
                 geometry={uploaded,stale,sameHandle,linear,spatial,replacement,oldDeleted:!gl.isBuffer(buffer),newHandle:fresh!==first,cache:renderer.cache.size,error:gl.getError()};
             }finally{renderer.dispose();gl.useProgram(null);canvas.remove();}
+            // Partial near clipping is not identical in Canvas and hardware rasterization.
+            const clipCanvas=document.createElement('canvas');const cr=new WebGLRenderer(clipCanvas),cg=cr.gl;
+            let crossing;
+            try{
+                cr.resize(64,48);
+                const crossScene=new Scene3D('crossing');crossScene.add(new Mesh('triangle',new Geometry([-1,-1,4,1,-1,2,0,1,2],[0,1,2])));
+                cr.render(crossScene,clipCamera);const pixels=new Uint8Array(64*48*4);cg.readPixels(0,0,64,48,cg.RGBA,cg.UNSIGNED_BYTE,pixels);
+                crossing={submitted:cr.stats.triangles,covered:pixels.filter((v,i)=>i%4===3&&v>0).length,error:cg.getError()};
+            }finally{cr.dispose();cg.useProgram(null);}
+            // Repeated actual AdvancedRenderer resize, geometry and texture replacement.
+            const churnCanvas=document.createElement('canvas'),ar=new AdvancedRenderer(churnCanvas),ag=ar.gl;
+            const churnRoot=new Scene3D('churn'),churnMesh=churnRoot.add(new Mesh('mesh',tri(0)));
+            ar.options.shadows=false;ar.options.bloom=0;ar.textures.budget=0;
+            const retired=[],counters=[];let last=null,churn;
+            const deleted=o=>!ag.isVertexArray(o.vao)&&o.buffers.every(b=>!ag.isBuffer(b))&&!ag.isTexture(o.texture)&&o.targets.every(t=>!ag.isFramebuffer(t.framebuffer)&&!ag.isTexture(t.texture)&&(!t.depth||!ag.isRenderbuffer(t.depth)));
+            try{
+                for(let i=0;i<24;i++){
+                    const size=i%2?[48,32]:[64,48];ar.resize(...size);
+                    const geometry=new Geometry([-1,-1,0,1,-1,0,0,1,i/100],[0,1,2]),texture=SurfaceTexture.procedural(4);
+                    churnMesh.geometry=geometry;churnMesh.material=new PBRMaterial({texture});
+                    const s=ar.render(churnRoot,camera),resource=ar.meshes.get(geometry);
+                    if(last)retired.push(deleted(last));
+                    counters.push({geometry:s.resources,textures:s.textureResources,bytes:s.textureBytes,draws:s.drawCalls});
+                    last={vao:resource.vao,buffers:[...resource.buffers],texture:ar.textures.get(texture),targets:ar.targets.map(t=>({framebuffer:t.framebuffer,texture:t.texture,depth:t.depth}))};
+                }
+                ar.dispose();ag.useProgram(null);
+                churn={cycles:counters.length,retired:retired.filter(Boolean).length,allRetired:retired.every(Boolean),counters,
+                    terminal:deleted(last),geometry:ar.meshes.size,textures:ar.textures.size,bytes:ar.textures.bytes,error:ag.getError()};
+            }finally{ar.dispose();}
             const a=makeHost(),b=makeHost(),errors=[],otherErrors=[];
             const shared=makeScene(),options={scene:shared,camera,backend:'webgl',maxPixels:4096,capabilities};
             let va,vb,loss;
@@ -89,16 +129,25 @@ export async function runM5RemainingContracts({page,engine,artifact}){
                 const retried={fresh:va.surface!==old&&va.renderer!==oldRenderer,backend:va.backend,draws:va.stats.drawCalls,otherUnchanged:vb.surface===other&&vb.renderer===otherRenderer,otherDraws:vb.stats?.drawCalls,otherError:vb.renderer.gl.getError(),surfaces:a.querySelectorAll('canvas').length};
                 va.dispose();vb.dispose();loss={fallback,retried,errors,otherErrors,terminal:a.querySelectorAll('canvas').length+b.querySelectorAll('canvas').length};
             }finally{va?.dispose();vb?.dispose();a.remove();b.remove();}
-            gpu={geometry,loss};
+            gpu={geometry,loss,crossing,churn};
         }
-        return {images,element:elementResult,gpu};
+        return {images,element:elementResult,clip,gpu};
     },{webgl:engine==='chromium'});
     console.log('GRAPHICS_M5_BROWSER_CONTRACT_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,browser:engine,...receipt}));
     const i=receipt.images;assert(i.staleIgnored&&i.loaded&&i.errored&&i.lateIgnored);assert.equal(i.cycles,40);assert(i.peak<=3);assert.equal(i.terminal,0);
     assert.deepEqual(receipt.element.active,{scene:'replacement',surfaces:1,reported:1});
     assert.deepEqual(receipt.element.terminal,{disposed:true,surfaces:0,viewport:true});
+    assert.deepEqual(receipt.clip,{viewportPick:'near',explicitPick:'inside',canvasTriangles:1});
+    const react=await page.evaluate(()=>window.runM5ReactContracts());
+    console.log('GRAPHICS_M5_REACT_BROWSER_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,browser:engine,...react}));
+    assert.deepEqual(react.failure,{caught:true,disposed:true,surfaceDetached:true,surfaces:0});
+    assert.deepEqual(react.limits,{distinct:true,oldDisposed:true,oldDetached:true,pick:1,first:[5,2],second:[8,4],surfaces:1,terminal:0,disposed:true});
     if(engine==='chromium'){
-        const {geometry:g,loss:l}=receipt.gpu;
+        const {geometry:g,loss:l,crossing,churn}=receipt.gpu;
+        assert.equal(crossing.submitted,1);assert(crossing.covered>0);assert.equal(crossing.error,0);
+        assert.equal(churn.cycles,24);assert.equal(churn.retired,23);assert(churn.allRetired&&churn.terminal);
+        for(const c of churn.counters)assert.deepEqual(c,{geometry:1,textures:1,bytes:84,draws:1});
+        assert.equal(churn.geometry,0);assert.equal(churn.textures,0);assert.equal(churn.bytes,0);assert.equal(churn.error,0);
         assert.deepEqual(g.uploaded,[9,-1,0,11,-1,0,10,1,0]);assert.deepEqual(g.stale,g.uploaded);assert(g.sameHandle);
         assert.equal(g.linear,'triangle');assert.equal(g.spatial,null);
         assert.deepEqual(g.replacement,[-1,-1,0,1,-1,0,0,1,1]);assert(g.oldDeleted&&g.newHandle);assert.equal(g.cache,1);assert.equal(g.error,0);
