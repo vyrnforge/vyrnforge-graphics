@@ -113,3 +113,24 @@ test('Playwright has a single package owner and locked tested version',()=>{
     assert.match(lock,/^      '@playwright\/test':\r?\n        specifier: 1\.65\.1\r?\n        version: 1\.65\.1\r?$/m);
     assert.doesNotMatch(lock,/^  (?:'@playwright\/test|playwright(?:-core)?)@1\.64\.1'?:/m);
 });
+
+test('standalone workspace and lock exclude sibling UI packages and historical archive',()=>{
+    const workspace=read('pnpm-workspace.yaml');
+    assert.match(workspace,/^packages:\r?\n  - packages\/graphics\r?\n?$/);
+    const lock=read('pnpm-lock.yaml');
+    const importers=[...lock.matchAll(/^importers:\r?\n([\s\S]*?)(?=^\S|$(?![\s\S]))/gm)]
+        .map(m=>[...m[1].matchAll(/^  ([^\s].*):\r?$/gm)].map(entry=>entry[1]));
+    assert.deepEqual(importers,[['.'],['.','packages/graphics']]);
+    assert.doesNotMatch(lock,/@vyrnforge\/|\b(?:workspace|link|file):[^\s]/);
+    for(const file of ['package.json','packages/graphics/package.json']){
+        const pkg=json(file);
+        for(const field of ['dependencies','devDependencies','optionalDependencies','peerDependencies']){
+            for(const [name,specifier] of Object.entries(pkg[field]??{})){
+                assert(!name.startsWith('@vyrnforge/'),file+': unexpected sibling dependency '+name);
+                assert(!/^(?:workspace|link|file):/.test(specifier),file+': unexpected local dependency '+name);
+            }
+        }
+    }
+    assert(existsSync(path.join(repository,'migration/ui-graphics-snapshot/README.md')));
+    assert.deepEqual(manifest.files,['dist','README.md','docs','LICENSE']);
+});

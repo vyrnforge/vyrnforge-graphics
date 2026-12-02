@@ -45,7 +45,7 @@ Do not pool unlike CPU/browser runners; quantized zero is below timer resolution
 | visual-full | unverified | rendering/quality | Reviewed backend-specific references and tolerances required |
 | representative-performance | unverified | performance/product | Representative workloads/devices, independent repeated studies and approved product requirements |
 | manual-accessibility | unverified | quality/accessibility | Human keyboard, assistive technology, zoom, contrast and touch review |
-| standards-migration | blocked | product owner | Explicit standards and migration/UI disposition; #3 |
+| standards-migration | blocked | product owner | Explicit standards and human migration acceptance; #3. UI source disposition completed separately (MIGRATION.md). |
 | compatibility-decisions | blocked | product/API owner | Dynamic geometry and visible-surface picking remain reserved |
 | license-commercial | blocked | product/legal owner | Separate license/commercial/distribution review |
 | production-decision | blocked | product owner | Explicit production go/no-go after evidence review |

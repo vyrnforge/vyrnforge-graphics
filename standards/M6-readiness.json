@@ -1110,7 +1110,7 @@
       "id": "standards-migration",
       "status": "blocked",
       "owner": "product owner",
-      "reason": "Explicit standards and migration/UI disposition; #3"
+      "reason": "Explicit standards and human migration acceptance; #3. UI source disposition completed separately (MIGRATION.md)."
     },
     {
       "id": "compatibility-decisions",
