@@ -12,6 +12,7 @@ import {runM5RemainingContracts} from './browser-m5-contracts.mjs';
 import {runM6Visual} from './browser-m6-visual.mjs';
 import {runM6Churn} from './browser-m6-churn.mjs';
 import {checkBundleInputs} from './artifact-identity.mjs';
+import {observeWebglProbe,validateWebglProbe,classifyGpu} from './browser-webgl-probe.mjs';
 
 export async function runBrowserConformance({root,consumer,installed,artifact,engine,docsSite}){
 const entry=path.join(consumer,'browser-client.tsx'),bundle=path.join(consumer,'browser-client.js');
@@ -176,31 +177,11 @@ const type={chromium,firefox,webkit}[engine];
         }
     } finally {await pixelPage.close();}
     if(engine==='chromium'){
-        const result=await page.evaluate(async()=>{
-            const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture,GeometryLOD}=await import('/dist/3d/index.js');
-            const canvas=document.createElement('canvas');document.body.append(canvas);
-            const r=new AdvancedRenderer(canvas);
-            try{
-                r.resize(320,240);
-                const scene=new Scene3D('root'),camera=new Camera3D({eye:[0,0,8]});
-                const hi=Geometry.sphere(24,32),lo=Geometry.sphere(8,12);
-                const mesh=scene.add(new Mesh('sphere',hi,new PBRMaterial({texture:SurfaceTexture.procedural(16)})));
-                mesh.lod=new GeometryLOD([{minPixels:10000,geometry:hi},{minPixels:0,geometry:lo}]);
-                r.options.shadowSize=256;
-                const first=r.render(scene,camera);
-                r.options.shadows=false;r.options.bloom=0;
-                const next=r.render(scene,camera);
-                const pixel=new Uint8Array(4);r.gl.readPixels(160,120,1,1,r.gl.RGBA,r.gl.UNSIGNED_BYTE,pixel);
-                return {first,next,error:r.gl.getError(),pixel:[...pixel]};
-            }finally{r.dispose();canvas.remove();}
-        });
-        assert.equal(result.error,0);
-        assert.equal(result.first.lodMeshes,1);
-        assert.equal(result.first.triangles,192);
-        assert(result.first.shadowCalls>0);
-        assert.equal(result.next.shadowCalls,0);assert.equal(result.next.postCalls,1);
-        assert(result.pixel.slice(0,3).some(v=>v>30));
-        console.log('Software WebGL 2 rendering:',JSON.stringify(result));
+        const probe=await observeWebglProbe(page);
+        validateWebglProbe(probe);
+        assert.equal(classifyGpu(probe,true),'software-requested');
+        console.log('Software WebGL 2 rendering:',JSON.stringify(probe.result));
+        console.log('GRAPHICS_WEBGL_PROBE_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,classification:'software-requested',cleanup:probe.cleanup,physicalConfirmed:false}));
         const ownership=await page.evaluate(async()=>{
             const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture}=await import('/dist/3d/index.js');
             const kinds=['Program','Shader','Texture','Framebuffer','Renderbuffer','Buffer','VertexArray'];
