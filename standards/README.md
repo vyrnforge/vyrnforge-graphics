@@ -46,3 +46,5 @@ M5 initial engineering assessment: [public behavior, architecture and prioritize
 M5 lifecycle and acquisition evidence: [viewport rollback and mesh upload fault injection](M5-lifecycle-acquisition.md).
 
 M5 GPU acquisition evidence: [program, texture, render target and context ownership](M5-gpu-rollback.md).
+
+M5 resource destruction evidence: [throwing and reentrant teardown](M5-resource-destruction.md).

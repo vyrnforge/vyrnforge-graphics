@@ -1,5 +1,6 @@
 /** Vyrnforge Graphics 0.4.0 — rendering module. */
 import { Mat4, SceneNode, Material } from './core.js';
+import { releaseAll } from './3d/release.js';
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -172,15 +173,20 @@ class ResourceCache {
     get(key) { if (this.closed)
         throw new Error('Cache disposed'); if (!this.entries.has(key))
         this.entries.set(key, this.create(key)); return this.entries.get(key); }
-    sweep(active) { for (const [key, value] of this.entries)
-        if (!active.has(key)) {
-            this.destroy(value);
-            this.entries.delete(key);
-        } }
-    dispose() { if (!this.closed) {
-        this.sweep(new Set());
+    sweep(active) {
+        const victims = [];
+        for (const [key, value] of this.entries) {
+            if (!active.has(key)) { this.entries.delete(key); victims.push(value); }
+        }
+        releaseAll(victims.map(value => () => this.destroy(value)));
+    }
+    dispose() {
+        if (this.closed) return;
         this.closed = true;
-    } }
+        const values = [...this.entries.values()];
+        this.entries.clear();
+        releaseAll(values.map(value => () => this.destroy(value)));
+    }
     get size() { return this.entries.size; }
 }
 class Renderer {
@@ -304,8 +310,9 @@ class WebGLRenderer extends Renderer {
         } finally {
             for (const shader of shaders) try { gl.deleteShader(shader); } catch {}
         }
-        this.cache = new ResourceCache(g => this.upload(g), r => { gl.deleteVertexArray(r.vao); for (const b of r.buffers)
-            gl.deleteBuffer(b); });
+        this.cache = new ResourceCache(g => this.upload(g), r => releaseAll([
+            () => gl.deleteVertexArray(r.vao), ...r.buffers.map(b => () => gl.deleteBuffer(b))
+        ]));
     }
     upload(g) {
         const gl = this.gl, buffers = [];
@@ -369,11 +376,13 @@ class WebGLRenderer extends Renderer {
         this.stats = { drawCalls: meshes.length, triangles, resources: this.cache.size };
         return this.stats;
     }
-    dispose() { if (!this.disposed) {
-        this.cache.dispose();
-        this.gl.deleteProgram(this.program);
+    dispose() {
+        if (this.disposed) return;
         super.dispose();
-    } }
+        const program = this.program;
+        this.program = null;
+        releaseAll([() => this.cache.dispose(), () => { if (program) this.gl.deleteProgram(program); }]);
+    }
 }
 
 export { Geometry, Mesh, Camera3D, Picker, ResourceCache, Renderer, CanvasRenderer, WebGLRenderer, rayTriangle };
