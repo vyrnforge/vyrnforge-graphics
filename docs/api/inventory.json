@@ -1,0 +1,1430 @@
+{
+  "schema": "graphics-api-inventory-v1",
+  "sourceBaseline": "ca9fae50a3aeb73dbc2ac0044a4e43f8ee253381",
+  "packageVersion": "0.10.0-rc.2",
+  "scope": "Named export inventory only; not member/signature/behavior compatibility qualification",
+  "entrypoints": [
+    {
+      "key": ".",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/index.js",
+      "typeTarget": "./dist/index.d.ts",
+      "symbols": [
+        {
+          "name": "AdvancedRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedRenderer"
+        },
+        {
+          "name": "AdvancedSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedSettings"
+        },
+        {
+          "name": "BVH",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "BVH"
+        },
+        {
+          "name": "Backend",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Backend"
+        },
+        {
+          "name": "BackendPreference",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "BackendPreference"
+        },
+        {
+          "name": "Bounds",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Bounds"
+        },
+        {
+          "name": "Camera3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Camera3D"
+        },
+        {
+          "name": "CameraSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CameraSettings"
+        },
+        {
+          "name": "CanvasRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CanvasRenderer"
+        },
+        {
+          "name": "Capabilities",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Capabilities"
+        },
+        {
+          "name": "Effect",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Effect"
+        },
+        {
+          "name": "EffectPipeline",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "EffectPipeline"
+        },
+        {
+          "name": "Frustum",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Frustum"
+        },
+        {
+          "name": "Geometry",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Geometry"
+        },
+        {
+          "name": "GraphicsViewport",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "GraphicsViewport"
+        },
+        {
+          "name": "Hit",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Hit"
+        },
+        {
+          "name": "Mat4",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Mat4"
+        },
+        {
+          "name": "Material",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Material"
+        },
+        {
+          "name": "MaterialLike",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialLike"
+        },
+        {
+          "name": "MaterialOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialOptions"
+        },
+        {
+          "name": "Mesh",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Mesh"
+        },
+        {
+          "name": "NumericArray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "NumericArray"
+        },
+        {
+          "name": "OrbitCamera",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitCamera"
+        },
+        {
+          "name": "OrbitSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitSettings"
+        },
+        {
+          "name": "PBRMaterial",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRMaterial"
+        },
+        {
+          "name": "PBRSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRSettings"
+        },
+        {
+          "name": "ParticleBuffer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "ParticleBuffer"
+        },
+        {
+          "name": "Picker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Picker"
+        },
+        {
+          "name": "QueryStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "QueryStats"
+        },
+        {
+          "name": "Ray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Ray"
+        },
+        {
+          "name": "RenderMode",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "RenderMode"
+        },
+        {
+          "name": "RenderStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "RenderStats"
+        },
+        {
+          "name": "RenderTarget",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "RenderTarget"
+        },
+        {
+          "name": "Renderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Renderer"
+        },
+        {
+          "name": "ResourceCache",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "ResourceCache"
+        },
+        {
+          "name": "SceneNode",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "SceneNode"
+        },
+        {
+          "name": "SpatialPicker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "SpatialPicker"
+        },
+        {
+          "name": "SurfaceTexture",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "SurfaceTexture"
+        },
+        {
+          "name": "Vec3",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Vec3"
+        },
+        {
+          "name": "ViewportOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportOptions"
+        },
+        {
+          "name": "ViewportStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportStats"
+        },
+        {
+          "name": "WebGLRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "WebGLRenderer"
+        },
+        {
+          "name": "batches",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "batches"
+        },
+        {
+          "name": "detectCapabilities",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "detectCapabilities"
+        },
+        {
+          "name": "geometryBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "geometryBounds"
+        },
+        {
+          "name": "lightMatrix",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "lightMatrix"
+        },
+        {
+          "name": "rayBox",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "rayBox"
+        },
+        {
+          "name": "rayTriangle",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "rayTriangle"
+        },
+        {
+          "name": "version",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "version"
+        },
+        {
+          "name": "visibleMeshes",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "visibleMeshes"
+        },
+        {
+          "name": "worldBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "worldBounds"
+        }
+      ]
+    },
+    {
+      "key": "./core",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/core.js",
+      "typeTarget": "./dist/core.d.ts",
+      "symbols": [
+        {
+          "name": "Effect",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Effect"
+        },
+        {
+          "name": "EffectPipeline",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "EffectPipeline"
+        },
+        {
+          "name": "Mat4",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Mat4"
+        },
+        {
+          "name": "Material",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Material"
+        },
+        {
+          "name": "MaterialLike",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialLike"
+        },
+        {
+          "name": "MaterialOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialOptions"
+        },
+        {
+          "name": "NumericArray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "NumericArray"
+        },
+        {
+          "name": "OrbitCamera",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitCamera"
+        },
+        {
+          "name": "OrbitSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitSettings"
+        },
+        {
+          "name": "ParticleBuffer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "ParticleBuffer"
+        },
+        {
+          "name": "SceneNode",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "SceneNode"
+        },
+        {
+          "name": "Vec3",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Vec3"
+        },
+        {
+          "name": "version",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "version"
+        }
+      ]
+    },
+    {
+      "key": "./rendering",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/rendering.js",
+      "typeTarget": "./dist/rendering.d.ts",
+      "symbols": [
+        {
+          "name": "Camera3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Camera3D"
+        },
+        {
+          "name": "CameraSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CameraSettings"
+        },
+        {
+          "name": "CanvasRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CanvasRenderer"
+        },
+        {
+          "name": "Geometry",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Geometry"
+        },
+        {
+          "name": "Hit",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Hit"
+        },
+        {
+          "name": "Mesh",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Mesh"
+        },
+        {
+          "name": "Picker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Picker"
+        },
+        {
+          "name": "Ray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Ray"
+        },
+        {
+          "name": "RenderStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "RenderStats"
+        },
+        {
+          "name": "Renderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Renderer"
+        },
+        {
+          "name": "ResourceCache",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "ResourceCache"
+        },
+        {
+          "name": "WebGLRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "WebGLRenderer"
+        },
+        {
+          "name": "rayTriangle",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "rayTriangle"
+        }
+      ]
+    },
+    {
+      "key": "./spatial",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/spatial.js",
+      "typeTarget": "./dist/spatial.d.ts",
+      "symbols": [
+        {
+          "name": "BVH",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "BVH"
+        },
+        {
+          "name": "Bounds",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Bounds"
+        },
+        {
+          "name": "Frustum",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Frustum"
+        },
+        {
+          "name": "QueryStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "QueryStats"
+        },
+        {
+          "name": "SpatialPicker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "SpatialPicker"
+        },
+        {
+          "name": "geometryBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "geometryBounds"
+        },
+        {
+          "name": "rayBox",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "rayBox"
+        },
+        {
+          "name": "visibleMeshes",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "visibleMeshes"
+        },
+        {
+          "name": "worldBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "worldBounds"
+        }
+      ]
+    },
+    {
+      "key": "./advanced",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/advanced.js",
+      "typeTarget": "./dist/advanced.d.ts",
+      "symbols": [
+        {
+          "name": "AdvancedRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedRenderer"
+        },
+        {
+          "name": "AdvancedSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedSettings"
+        },
+        {
+          "name": "PBRMaterial",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRMaterial"
+        },
+        {
+          "name": "PBRSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRSettings"
+        },
+        {
+          "name": "RenderTarget",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "RenderTarget"
+        },
+        {
+          "name": "SurfaceTexture",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "SurfaceTexture"
+        },
+        {
+          "name": "batches",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "batches"
+        },
+        {
+          "name": "lightMatrix",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "lightMatrix"
+        }
+      ]
+    },
+    {
+      "key": "./viewport",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/viewport.js",
+      "typeTarget": "./dist/viewport.d.ts",
+      "symbols": [
+        {
+          "name": "Backend",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Backend"
+        },
+        {
+          "name": "BackendPreference",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "BackendPreference"
+        },
+        {
+          "name": "Capabilities",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Capabilities"
+        },
+        {
+          "name": "GraphicsViewport",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "GraphicsViewport"
+        },
+        {
+          "name": "RenderMode",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "RenderMode"
+        },
+        {
+          "name": "ViewportOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportOptions"
+        },
+        {
+          "name": "ViewportStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportStats"
+        },
+        {
+          "name": "detectCapabilities",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "detectCapabilities"
+        }
+      ]
+    },
+    {
+      "key": "./web-component",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/web-component.js",
+      "typeTarget": "./dist/web-component.d.ts",
+      "symbols": [
+        {
+          "name": "GraphicsElement",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/web-component.d.ts",
+          "declaredName": "GraphicsElement"
+        },
+        {
+          "name": "defineGraphicsElement",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/web-component.d.ts",
+          "declaredName": "defineGraphicsElement"
+        }
+      ]
+    },
+    {
+      "key": "./react",
+      "classification": "compatibility-retained",
+      "runtimeTarget": "./dist/react.js",
+      "typeTarget": "./dist/react.d.ts",
+      "symbols": [
+        {
+          "name": "ReactHooks",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/react.ts",
+          "declaredName": "ReactHooks"
+        },
+        {
+          "name": "Ref",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/react.ts",
+          "declaredName": "Ref"
+        },
+        {
+          "name": "createUseGraphicsViewport",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/react.ts",
+          "declaredName": "createUseGraphicsViewport"
+        }
+      ]
+    },
+    {
+      "key": "./2d",
+      "classification": "primary",
+      "runtimeTarget": "./dist/2d/index.js",
+      "typeTarget": "./dist/2d/index.d.ts",
+      "symbols": [
+        {
+          "name": "Affine2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Affine2D"
+        },
+        {
+          "name": "Backend2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Backend2D"
+        },
+        {
+          "name": "Bounds2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Bounds2D"
+        },
+        {
+          "name": "Camera2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Camera2D"
+        },
+        {
+          "name": "CanvasRenderer2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "CanvasRenderer2D"
+        },
+        {
+          "name": "FillRule2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "FillRule2D"
+        },
+        {
+          "name": "GradientPaint2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "GradientPaint2D"
+        },
+        {
+          "name": "GradientStop2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "GradientStop2D"
+        },
+        {
+          "name": "GraphicsViewport2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "GraphicsViewport2D"
+        },
+        {
+          "name": "Hit2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Hit2D"
+        },
+        {
+          "name": "Layer2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Layer2D"
+        },
+        {
+          "name": "Matrix2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Matrix2D"
+        },
+        {
+          "name": "Node2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Node2D"
+        },
+        {
+          "name": "Paint2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Paint2D"
+        },
+        {
+          "name": "PathBuilder2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "PathBuilder2D"
+        },
+        {
+          "name": "PathCommand2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "PathCommand2D"
+        },
+        {
+          "name": "PathGeometry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "PathGeometry2D"
+        },
+        {
+          "name": "Point2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Point2D"
+        },
+        {
+          "name": "RenderStats2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "RenderStats2D"
+        },
+        {
+          "name": "SVGRenderer2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "SVGRenderer2D"
+        },
+        {
+          "name": "Scene2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Scene2D"
+        },
+        {
+          "name": "SceneEntry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "SceneEntry2D"
+        },
+        {
+          "name": "SceneIndex2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "SceneIndex2D"
+        },
+        {
+          "name": "Shape2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Shape2D"
+        },
+        {
+          "name": "ShapeGeometry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "ShapeGeometry2D"
+        },
+        {
+          "name": "ShapeStyle2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "ShapeStyle2D"
+        },
+        {
+          "name": "SpatialQueryStats2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "SpatialQueryStats2D"
+        },
+        {
+          "name": "Sprite2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "Sprite2D"
+        },
+        {
+          "name": "SpriteGeometry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "SpriteGeometry2D"
+        },
+        {
+          "name": "TileGeometry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "TileGeometry2D"
+        },
+        {
+          "name": "TileHit2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "TileHit2D"
+        },
+        {
+          "name": "TileMap2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "TileMap2D"
+        },
+        {
+          "name": "TilePaletteEntry2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "TilePaletteEntry2D"
+        },
+        {
+          "name": "TileRange2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "TileRange2D"
+        },
+        {
+          "name": "ViewportOptions2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "ViewportOptions2D"
+        },
+        {
+          "name": "ViewportStats2D",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "ViewportStats2D"
+        },
+        {
+          "name": "collect2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "collect2D"
+        },
+        {
+          "name": "intersects2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "intersects2D"
+        },
+        {
+          "name": "linearGradient2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "linearGradient2D"
+        },
+        {
+          "name": "localBounds2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "localBounds2D"
+        },
+        {
+          "name": "pathContains2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "pathContains2D"
+        },
+        {
+          "name": "pathStrokeContains2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "pathStrokeContains2D"
+        },
+        {
+          "name": "pick2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "pick2D"
+        },
+        {
+          "name": "pickEntries2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "pickEntries2D"
+        },
+        {
+          "name": "radialGradient2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "radialGradient2D"
+        },
+        {
+          "name": "tileAt2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "tileAt2D"
+        },
+        {
+          "name": "tileRange2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "tileRange2D"
+        },
+        {
+          "name": "tileRuns2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "tileRuns2D"
+        },
+        {
+          "name": "tiles2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "tiles2D"
+        },
+        {
+          "name": "transformBounds2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "transformBounds2D"
+        },
+        {
+          "name": "viewportBounds2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "viewportBounds2D"
+        },
+        {
+          "name": "visibleEntries2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/2d/index.d.ts",
+          "declaredName": "visibleEntries2D"
+        }
+      ]
+    },
+    {
+      "key": "./3d",
+      "classification": "primary",
+      "runtimeTarget": "./dist/3d/index.js",
+      "typeTarget": "./dist/3d/index.d.ts",
+      "symbols": [
+        {
+          "name": "AdvancedRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedRenderer"
+        },
+        {
+          "name": "AdvancedSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "AdvancedSettings"
+        },
+        {
+          "name": "BVH",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "BVH"
+        },
+        {
+          "name": "Backend",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Backend"
+        },
+        {
+          "name": "BackendPreference",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "BackendPreference"
+        },
+        {
+          "name": "Bounds",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Bounds"
+        },
+        {
+          "name": "Camera3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Camera3D"
+        },
+        {
+          "name": "CameraSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CameraSettings"
+        },
+        {
+          "name": "CanvasRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "CanvasRenderer"
+        },
+        {
+          "name": "Capabilities",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "Capabilities"
+        },
+        {
+          "name": "Effect",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Effect"
+        },
+        {
+          "name": "EffectPipeline",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "EffectPipeline"
+        },
+        {
+          "name": "Frustum",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "Frustum"
+        },
+        {
+          "name": "Geometry",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Geometry"
+        },
+        {
+          "name": "GeometryLOD",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/3d/quality.d.ts",
+          "declaredName": "GeometryLOD"
+        },
+        {
+          "name": "GraphicsViewport",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "GraphicsViewport"
+        },
+        {
+          "name": "GraphicsViewport3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "GraphicsViewport"
+        },
+        {
+          "name": "Hit",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Hit"
+        },
+        {
+          "name": "InstanceStaging",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/3d/quality.d.ts",
+          "declaredName": "InstanceStaging"
+        },
+        {
+          "name": "Mat4",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Mat4"
+        },
+        {
+          "name": "Material",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Material"
+        },
+        {
+          "name": "MaterialLike",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialLike"
+        },
+        {
+          "name": "MaterialOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "MaterialOptions"
+        },
+        {
+          "name": "Mesh",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Mesh"
+        },
+        {
+          "name": "NumericArray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "NumericArray"
+        },
+        {
+          "name": "OrbitCamera",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitCamera"
+        },
+        {
+          "name": "OrbitSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "OrbitSettings"
+        },
+        {
+          "name": "PBRMaterial",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRMaterial"
+        },
+        {
+          "name": "PBRSettings",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "PBRSettings"
+        },
+        {
+          "name": "ParticleBuffer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "ParticleBuffer"
+        },
+        {
+          "name": "Picker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Picker"
+        },
+        {
+          "name": "QueryStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "QueryStats"
+        },
+        {
+          "name": "Ray",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Ray"
+        },
+        {
+          "name": "RenderMode",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "RenderMode"
+        },
+        {
+          "name": "RenderStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "RenderStats"
+        },
+        {
+          "name": "RenderTarget",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "RenderTarget"
+        },
+        {
+          "name": "Renderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "Renderer"
+        },
+        {
+          "name": "ResourceCache",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "ResourceCache"
+        },
+        {
+          "name": "Scene3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "SceneNode"
+        },
+        {
+          "name": "SceneNode",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "SceneNode"
+        },
+        {
+          "name": "SpatialPicker",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "SpatialPicker"
+        },
+        {
+          "name": "SurfaceTexture",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "SurfaceTexture"
+        },
+        {
+          "name": "TextureBudget",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/3d/quality.d.ts",
+          "declaredName": "TextureBudget"
+        },
+        {
+          "name": "Vec3",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "Vec3"
+        },
+        {
+          "name": "ViewportOptions",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportOptions"
+        },
+        {
+          "name": "ViewportStats",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "ViewportStats"
+        },
+        {
+          "name": "WebGLRenderer",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "WebGLRenderer"
+        },
+        {
+          "name": "batches",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "batches"
+        },
+        {
+          "name": "detectCapabilities",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/viewport.d.ts",
+          "declaredName": "detectCapabilities"
+        },
+        {
+          "name": "geometryBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "geometryBounds"
+        },
+        {
+          "name": "lightMatrix",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/advanced.d.ts",
+          "declaredName": "lightMatrix"
+        },
+        {
+          "name": "projectedDiameter",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/3d/quality.d.ts",
+          "declaredName": "projectedDiameter"
+        },
+        {
+          "name": "rayBox",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "rayBox"
+        },
+        {
+          "name": "rayTriangle",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/rendering.d.ts",
+          "declaredName": "rayTriangle"
+        },
+        {
+          "name": "textureBytes3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/3d/quality.d.ts",
+          "declaredName": "textureBytes3D"
+        },
+        {
+          "name": "version",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/core.d.ts",
+          "declaredName": "version"
+        },
+        {
+          "name": "visibleMeshes",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "visibleMeshes"
+        },
+        {
+          "name": "worldBounds",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/spatial.d.ts",
+          "declaredName": "worldBounds"
+        }
+      ]
+    },
+    {
+      "key": "./react/2d",
+      "classification": "primary",
+      "runtimeTarget": "./dist/react/2d.js",
+      "typeTarget": "./dist/react/2d.d.ts",
+      "symbols": [
+        {
+          "name": "Graphics2D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/react/2d.ts",
+          "declaredName": "Graphics2D"
+        },
+        {
+          "name": "Graphics2DProps",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/react/2d.ts",
+          "declaredName": "Graphics2DProps"
+        }
+      ]
+    },
+    {
+      "key": "./react/3d",
+      "classification": "primary",
+      "runtimeTarget": "./dist/react/3d.js",
+      "typeTarget": "./dist/react/3d.d.ts",
+      "symbols": [
+        {
+          "name": "Graphics3D",
+          "kind": "runtime",
+          "declaration": "packages/graphics/src/react/3d.ts",
+          "declaredName": "Graphics3D"
+        },
+        {
+          "name": "Graphics3DProps",
+          "kind": "type-only",
+          "declaration": "packages/graphics/src/react/3d.ts",
+          "declaredName": "Graphics3DProps"
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,8 @@
     "performance-types.ts",
     "../examples/react-performance.tsx",
     "quality-types.ts",
-    "browser-client.tsx"
+    "browser-client.tsx",
+    "../examples/docs-native-2d.ts",
+    "../examples/docs-native-3d.ts"
   ]
 }
