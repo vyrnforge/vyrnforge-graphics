@@ -64,3 +64,5 @@ M6 consumer expansion: [exact packed runtime/framework matrix](M6-consumer-matri
 M6 extended observations: [analytic visual and bounded churn](M6-visual-churn.md).
 
 M6 repeat study: [independent hosted run observations](M6-repeat-observations.md).
+
+M6 private execution: [testing-only candidate operator workflow](M6-private-operator.md).
