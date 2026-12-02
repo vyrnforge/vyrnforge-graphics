@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {buildDocsSite,verifyDocsUnchanged,previewDocsSite} from './local-docs-site.mjs';
 import { resolveNpmCli, resolvePlaywrightCli, runExecutable } from './subprocess.mjs';
 import { createHash } from 'node:crypto';
+import {parsePrivateArgs,loadPrivatePlan,retainPrivateCandidate,readRetainedCandidate} from './m6-private-candidate.mjs';
 import { sha256, snapshotTree, requireArchiveMatch, checkInventory, verifyUnchanged } from './artifact-identity.mjs';
 import { access, appendFile, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -34,14 +35,26 @@ assert.equal(await readFile(path.join(root,'LICENSE'),'utf8'), await readFile(pa
 assert.deepEqual(manifest.dependencies ?? {}, {});
 assert.equal(manifest.peerDependenciesMeta.react.optional, true);
 
+const request=parsePrivateArgs(process.argv.slice(2));
+const sourceIdentity=async()=>({checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),
+    gitTree:run('git',['rev-parse','HEAD^{tree}'],repository,true).trim(),
+    lockSha256:sha256(await readFile(path.join(repository,'pnpm-lock.yaml'))),
+    dirty:!!run('git',['status','--porcelain','--untracked-files=normal'],repository,true).trim()});
+const privateContext=request?await loadPrivatePlan(request,repository,
+    JSON.parse(await readFile(path.join(repository,'standards/M6-readiness.json'),'utf8')).baseline,await sourceIdentity()):null;
+const retrieval=privateContext?.mode==='verify'?await readRetainedCandidate(privateContext):null;
+if(!retrieval){
 run(process.execPath, ['build.mjs']);
 const tests = (await readdir(path.join(root,'tests'))).filter(p=>p.endsWith('.test.js')).map(p=>'tests/'+p);
 run(process.execPath, ['--test', ...tests]);
 run(process.execPath, [tsc,'--noEmit','-p','tests/tsconfig.json']);
+}
 
 const temp = await mkdtemp(path.join(tmpdir(),'vf-graphics-private-'));
 try {
-    const packed = JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',temp],root,true))[0];
+    const packed = retrieval?{filename:'candidate.tgz',files:retrieval.record.inventory,integrity:retrieval.record.identity.integrity}:
+        JSON.parse(npm(['pack','--ignore-scripts','--json','--pack-destination',temp],root,true))[0];
+    if(retrieval)await writeFile(path.join(temp,'candidate.tgz'),retrieval.bytes,{flag:'wx',mode:0o600});
     assert(packed.files.some(f=>f.path==='LICENSE'));
     assert(packed.files.every(f=>/^(?:dist\/|docs\/|README\.md$|LICENSE$|package\.json$)/.test(f.path)), 'Unexpected source or test in packed payload');
     const tarball = path.join(temp, path.basename(packed.filename));
@@ -64,7 +77,13 @@ try {
     const packageTree=await snapshotTree(installed);
     checkInventory(packageTree.files,packed.files);
     const dist=await snapshotTree(path.join(installed,'dist'));
-    assert.deepEqual(dist,await snapshotTree(path.join(root,'dist')),'Packed dist differs from the single build');
+    if(!retrieval)assert.deepEqual(dist,await snapshotTree(path.join(root,'dist')),'Packed dist differs from the single build');
+    if(privateContext){
+        assert.equal(packageTree.sha256,privateContext.plan.expected.packageTreeSha256);
+        assert.equal(dist.sha256,privateContext.plan.expected.distSha256);
+        assert.equal(archiveSha256,privateContext.plan.expected.archiveSha256);
+        assert.equal(integrity,privateContext.plan.expected.integrity);
+    }
     const provenance={checkoutSha:run('git',['rev-parse','HEAD'],repository,true).trim(),
         githubSha:process.env.GITHUB_SHA??null,githubRunId:process.env.GITHUB_RUN_ID??null,
         githubRunAttempt:process.env.GITHUB_RUN_ATTEMPT??null,githubEvent:process.env.GITHUB_EVENT_NAME??null,
@@ -77,6 +96,10 @@ try {
         dirty:!!run('git',['status','--porcelain','--untracked-files=normal'],repository,true).trim(),
         archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
     const identity={tarball,installed,archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256};
+    if(privateContext){
+        const toolchain=Object.fromEntries(Object.keys(privateContext.plan.expected.toolchain).map(k=>[k,provenance[k]]));
+        assert.deepEqual(toolchain,privateContext.plan.expected.toolchain,'Private operator toolchain differs from reviewed build');
+    }
     const extracted = JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
     for(const key of ['name','version','private','type','license','exports','peerDependencies','peerDependenciesMeta'])
         assert.deepEqual(extracted[key],manifest[key], 'Packed manifest mismatch: '+key);
@@ -141,14 +164,29 @@ console.log('Packed React consumer: passed');
     }
     await verifyUnchanged(identity);
     await verifyDocsUnchanged(docsSite);
+    if(privateContext){
+        const actualSource=await sourceIdentity();
+        assert.deepEqual(actualSource,{checkoutSha:privateContext.plan.expected.checkoutSha,gitTree:privateContext.plan.expected.gitTree,lockSha256:privateContext.plan.expected.lockSha256,dirty:false});
+        const toolchain=Object.fromEntries(Object.keys(privateContext.plan.expected.toolchain).map(k=>[k,provenance[k]]));
+        if(retrieval){
+            const again=await readRetainedCandidate(privateContext);
+            assert.deepEqual(again.bytes,retrieval.bytes);
+            assert.deepEqual(again.record,retrieval.record);
+            console.log('GRAPHICS_PRIVATE_RETRIEVAL_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,manifestSha256:privateContext.plan.retainedManifestSha256,scope:'retrieved consumer verification without SDK rebuild',browser:browserEvidence?.browser??null,productionApproved:false,distributionApproved:false}));
+        }else{
+            const receipt=await retainPrivateCandidate(privateContext,await readFile(tarball),{...actualSource,...identityFields(),toolchain},packageTree.files);
+            console.log('GRAPHICS_PRIVATE_RETENTION_V1 '+JSON.stringify(receipt));
+        }
+        function identityFields(){return {archiveSha256,packageTreeSha256:packageTree.sha256,distSha256:dist.sha256,integrity,bytes:bytes.length,files:packageTree.files.length,name:manifest.name,version:manifest.version,private:true};}
+    }
     console.log('GRAPHICS_DOCS_SITE_V1 '+JSON.stringify({...provenance,siteSha256:docsSite.sha256,siteSourceSha256:docsSite.provenance.sourceSha256,siteFiles:docsSite.files.map(f=>({path:f.path,size:f.size,sha256:f.sha256})),bundles:docsSite.provenance.bundles,apiReference:docsSite.provenance.apiReference,repeatedBuildMatch:true,canonicalMatch:process.env.VF_EXPECTED_DOCS_SHA256===undefined?null:true,retained:false}));
     console.log('GRAPHICS_PACKAGE_FILES_V1 '+JSON.stringify({checkoutSha:provenance.checkoutSha,archiveSha256,packageTreeSha256:packageTree.sha256,platform:process.platform,files:packageTree.files}));
     if(browserEvidence)console.log('GRAPHICS_PACKED_BROWSER_V1 '+JSON.stringify({...provenance,...browserEvidence}));
     console.log('GRAPHICS_PRIVATE_PACK_V1 '+JSON.stringify({name:manifest.name,version:manifest.version,private:true,
         ...provenance,sha256:archiveSha256,integrity,bytes:bytes.length,files:packageTree.files.length,
         canonicalMatch:process.env.VF_EXPECTED_PACK_SHA256===undefined?null:true,
-        scope:'single local build/pack; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),
-        browser:browserEvidence?.browser??null,retained:false}));
+        scope:(retrieval?'private retrieval without SDK build/pack':'single local build/pack')+'; extracted native/React runtime and types'+(browserEvidence?'; exact packed browser '+engine:'; browser not requested'),
+        browser:browserEvidence?.browser??null,retained:!!privateContext}));
     // Only non-secret digest metadata crosses jobs, never archive bytes or paths.
     if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'pack_sha256='+archiveSha256+'\npackage_tree_sha256='+packageTree.sha256+'\ndist_sha256='+dist.sha256+'\ndocs_sha256='+docsSite.sha256+'\n');
     if(docsPreview)await previewDocsSite(docsSite);
