@@ -110,3 +110,11 @@ test('C02 fractional subpixel WebGL limit cannot allocate one pixel, reports and
     console.log('GRAPHICS_PIXEL_IMPOSSIBLE_V1 '+JSON.stringify(record));
     assert.equal(record.backend,'canvas');assert.equal(record.errors.length,1);assert(record.actual[0]*record.actual[1]<=16);
 });
+
+test('C02 preserve already-fitting fractional reported texture limit',()=>{
+    const s={id:'fractional-fitting',w:20,h:13,cap:100,dpr:1,maxDpr:.12,texture:2.7};
+    const c=inspect('webgl',s);
+    console.log('GRAPHICS_PIXEL_COMPAT_V1 '+JSON.stringify(c));
+    assert.deepEqual(c.previous,[2,2]);assert.deepEqual(c.actual,c.previous);
+    assert(c.valid&&c.nominalFits&&c.unchanged&&c.pick&&c.stats);assert.deepEqual(c.errors,[]);
+});

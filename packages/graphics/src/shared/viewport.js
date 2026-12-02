@@ -4,7 +4,7 @@ const MAX_CANVAS_AXIS = 0xffffffff;
 function backingDpr(width,height,desired,maxPixels,axisLimit,round) {
     const budget=Math.floor(maxPixels),limit=Math.min(MAX_CANVAS_AXIS,Math.floor(axisLimit));
     if(limit<1)throw new RangeError('Backing surface cannot allocate one pixel');
-    const candidate=Math.min(desired,Math.sqrt(maxPixels/(width*height)),limit/Math.max(width,height));
+    const candidate=Math.min(desired,Math.sqrt(maxPixels/(width*height)),axisLimit/Math.max(width,height));
     const fits=dpr=>{
         const w=Math.max(1,round(width*dpr)),h=Math.max(1,round(height*dpr));
         if(w>limit||h>limit)return false;
@@ -15,7 +15,9 @@ function backingDpr(width,height,desired,maxPixels,axisLimit,round) {
     if(fits(candidate))return candidate;
     // The integer allocation is monotonic in scalar DPR, even when one axis
     // is forced to 1. Keep a known-fitting lower bound; no post-resize clamp.
-    let low=0,high=candidate;
+    // Cap the search interval even if a caller supplied a very large finite budget.
+    let low=0,high=Math.min(candidate,(limit+1)/Math.max(width,height));
+    if(fits(high))return high;
     for(let i=0;i<64;i++){
         const mid=low+(high-low)/2;
         if(mid===low||mid===high)break;
