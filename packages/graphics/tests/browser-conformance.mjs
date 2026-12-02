@@ -110,6 +110,68 @@ const type={chromium,firefox,webkit}[engine];
     assert(lifecycle.finalSize.every(n=>n>0));
     console.log('GRAPHICS_VIEWPORT_BROWSER_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,
         packageTreeSha256:artifact.packageTreeSha256,distSha256:artifact.distSha256,browser:engine,...lifecycle}));
+    // Exercise actual CSS layout/backing attributes at a high device DPR,
+    // independent of the regular packed consumer and its viewport.
+    const pixelPage=await browser.newPage({viewport:{width:800,height:800},deviceScaleFactor:2});
+    try {
+        const pixelErrors=[];pixelPage.on('pageerror',e=>pixelErrors.push(e.message));
+        await pixelPage.goto('http://127.0.0.1:'+server.address().port+'/benchmark');
+        const pixelReceipt=await pixelPage.evaluate(async({webgl})=>{
+            const {GraphicsViewport2D,Scene2D,Shape2D,Camera2D}=await import('/dist/2d/index.js');
+            const {GraphicsViewport,Scene3D,Mesh,Geometry,Camera3D}=await import('/dist/3d/index.js');
+            const records=[],errors=[],wait=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            for(const kind of webgl?['2d','3d','webgl']:['2d','3d']){
+                const host=document.createElement('div');host.style.cssText='display:block;width:1000px;height:1px';document.body.append(host);
+                let v,marker;
+                try {
+                    const options={maxPixels:16.9,maxDpr:3,onError:e=>errors.push(String(e))};
+                    if(kind==='2d'){
+                        const scene=new Scene2D();marker=scene.add(Shape2D.circle('center',5));
+                        v=new GraphicsViewport2D(host,{...options,backend:'canvas',scene,camera:new Camera2D()});
+                    }else{
+                        const scene=new Scene3D('root');marker=scene.add(new Mesh('center',Geometry.box()));
+                        v=new GraphicsViewport(host,{...options,backend:kind==='webgl'?'webgl':'canvas',scene,camera:new Camera3D({eye:[0,0,5]})});
+                        if(kind==='webgl'&&v.backend==='webgl'){v.renderer.options.shadows=false;v.renderer.options.bloom=0;}
+                    }
+                    const capture=label=>{
+                        const surface=v.surface,rect=surface.getBoundingClientRect(),pick=v.pick(rect.left+rect.width/2,rect.top+rect.height/2);
+                        const gl=v.backend==='webgl'?v.renderer.gl:null;
+                        return {kind,label,backend:v.backend,logical:[host.clientWidth,host.clientHeight],
+                            rect:[rect.width,rect.height],stats:[v.stats?.width??null,v.stats?.height??null],
+                            backing:v.backend==='svg'?null:[surface.width,surface.height],
+                            viewBox:v.backend==='svg'?surface.getAttribute('viewBox'):null,
+                            pick:(kind==='2d'?pick?.node:pick?.mesh)===marker,
+                            gl:gl?{drawing:[gl.drawingBufferWidth,gl.drawingBufferHeight],maxTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE),
+                                targets:v.renderer.targets.map(t=>[t.width,t.height]),error:gl.getError()}:null};
+                    };
+                    await wait();records.push(capture('wide'));
+                    host.style.width='1px';host.style.height='1000px';v.invalidate();await wait();records.push(capture('tall'));
+                    host.style.width='31px';host.style.height='7px';v.invalidate();await wait();records.push(capture('fractional'));
+                    if(kind==='2d'){
+                        v.setBackend('svg');await wait();records.push(capture('svg'));
+                        v.setBackend('canvas');await wait();records.push(capture('canvas-again'));
+                    }
+                }finally{v?.dispose();host.remove();}
+            }
+            return {deviceDpr:window.devicePixelRatio,records,errors,remaining:document.querySelectorAll('canvas,svg').length};
+        },{webgl:engine==='chromium'});
+        console.log('GRAPHICS_PIXEL_BROWSER_V1 '+JSON.stringify({checkoutSha:artifact.checkoutSha,archiveSha256:artifact.archiveSha256,browser:engine,...pixelReceipt}));
+        assert.equal(pixelReceipt.deviceDpr,2);assert.deepEqual(pixelReceipt.errors,[]);assert.deepEqual(pixelErrors,[]);assert.equal(pixelReceipt.remaining,0);
+        assert.equal(pixelReceipt.records.length,engine==='chromium'?11:8);
+        for(const c of pixelReceipt.records){
+            assert(c.pick);assert.deepEqual(c.logical,c.rect);
+            if(c.label==='svg'){assert.equal(c.backend,'svg');assert.deepEqual(c.stats,c.logical);assert.equal(c.viewBox,'0 0 31 7');continue;}
+            assert.equal(c.backend,c.kind==='webgl'?'webgl':'canvas');assert.deepEqual(c.stats,c.backing);
+            const [w,h]=c.backing;assert(w>=1&&h>=1&&Number.isInteger(w)&&Number.isInteger(h));assert(w*h<=16);
+            if(c.label==='wide')assert.deepEqual(c.backing,[16,1]);
+            if(c.label==='tall')assert.deepEqual(c.backing,[1,16]);
+            if(c.kind==='webgl'){
+                assert(c.gl);assert.deepEqual(c.gl.drawing,c.backing);assert.equal(c.gl.error,0);
+                assert(w<=c.gl.maxTextureSize&&h<=c.gl.maxTextureSize);
+                assert.deepEqual(c.gl.targets,[[w,h],[Math.max(1,w>>1),Math.max(1,h>>1)],[Math.max(1,w>>1),Math.max(1,h>>1)]]);
+            }
+        }
+    } finally {await pixelPage.close();}
     if(engine==='chromium'){
         const result=await page.evaluate(async()=>{
             const {AdvancedRenderer,Scene3D,Mesh,Geometry,Camera3D,PBRMaterial,SurfaceTexture,GeometryLOD}=await import('/dist/3d/index.js');
