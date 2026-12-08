@@ -20,12 +20,14 @@ export function parsePrivateArgs(args,env=process.env,platform=process.platform)
     const keys=args.filter(a=>a.startsWith('--private-'));
     if(!keys.length)return null;
     assertPrivateExecution(env,platform);
-    assert.equal(keys.length,2);
+    const gpuProbe=keys.includes('--private-gpu-probe');
+    assert.equal(keys.length,gpuProbe?3:2);
     const mode=keys.find(a=>a.startsWith('--private-mode='))?.slice(15);
     const plan=keys.find(a=>a.startsWith('--private-plan='))?.slice(15);
     assert(['retain','verify'].includes(mode)&&plan&&path.isAbsolute(plan),'Explicit private mode and absolute plan path required');
     assert(!args.includes('--docs-preview'),'Interactive preview not allowed with private retention');
-    return {mode,plan};
+    assert(!gpuProbe||(mode==='verify'&&!args.includes('--browser')),'GPU probe requires retained verification without the software browser lane');
+    return {mode,plan,...(gpuProbe?{gpuProbe:true}:{})};
 }
 export function validatePrivatePlan(plan,mode,canonical,source){
     assert.equal(plan.schema,'graphics-private-candidate-plan-v1');
@@ -60,7 +62,12 @@ export async function loadPrivatePlan(request,repository,canonical,source,env=pr
     const plan=JSON.parse(await readFile(planPath,'utf8'));
     validatePrivatePlan(plan,request.mode,canonical,source);
     await privatePath(plan.store,'directory',repo);
-    return {mode:request.mode,plan,repository:repo};
+    if(request.gpuProbe){
+        assert.equal(request.mode,'verify');
+        assert.equal(plan.gpuProbeApproved,true,'Specific private GPU probe approval required');
+        for(const k of ['deviceId','capturePolicyId'])assert(typeof plan[k]==='string'&&/^[A-Za-z0-9._-]{1,128}$/.test(plan[k]),'Missing GPU probe reference: '+k);
+    }
+    return {mode:request.mode,plan,repository:repo,...(request.gpuProbe?{gpuProbe:true}:{})};
 }
 export function validateArchiveBytes(bytes,expected){
     assert.equal(bytes.length,expected.bytes,'Archive size mismatch');
